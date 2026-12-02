@@ -88,8 +88,8 @@ class Params:
         else: 
             self.xu = self.xh + self.dx / 2 
 
-        self.h0 = [self.h_init(x) for x in self.xh]
-        self.u0 = [self.u_init(x) for x in self.xu]
+        self.h0 = [float(self.h_init(x)) for x in self.xh]
+        self.u0 = [float(self.u_init(x)) for x in self.xu]
 
         #calculate matrix M if alpha is given
         if self.alpha is not None:
@@ -111,24 +111,3 @@ class Params:
         f"dt={self.dt:.4f}, "
         f"c={self.c:.4f}"
         )
-
-def u_init(x):
-    return 0.1 * x
-
-
-def h_init(x):
-    return 1.0 + 0.01 * x
-
-
-params = Params(
-    g=9.81,
-    H=10.0,
-    endTime=1.0,
-    xLim=(0.0, 4.0),
-    Nx=5,
-    Nt=4,
-    u_init=u_init,
-    h_init=h_init,
-    gridType="C",
-    alpha=0.5,
-)
