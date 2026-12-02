@@ -3,7 +3,7 @@ StoreVariables.py stores the variables inputted by the user and the derived vari
 in a class object. It checks that the inputs are the right data-type.
 '''
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from math import sqrt
 import numpy as np
 
