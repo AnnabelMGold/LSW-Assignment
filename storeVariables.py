@@ -88,8 +88,8 @@ class Params:
         else: 
             self.xu = self.xh + self.dx / 2 
 
-        self.h0 = [float(self.h_init(x)) for x in self.xh]
-        self.u0 = [float(self.u_init(x)) for x in self.xu]
+        self.h0 = self.h_init(self.xh)
+        self.u0 = self.u_init(self.xu)
 
         #calculate matrix M if alpha is given
         if self.alpha is not None:
