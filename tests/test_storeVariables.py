@@ -1,5 +1,5 @@
 '''Checks that storeVariables.py stores the inputs and derived variables correctly 
-for an A-grid and a C-grid. Checks that 'replace' does what I think it does.'''
+for an A-grid and a C-grid. Checks that 'replace' works as expected.'''
 
 import numpy as np
 import pytest

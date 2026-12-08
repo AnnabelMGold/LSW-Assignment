@@ -1,5 +1,7 @@
-import numpy as np
+'''Checks that helperFunctions.py functions return the expected values.'''
 
+import numpy as np
+import pytest
 from helperFunctions import alternating, cosBell, zero, l2error
 
 
