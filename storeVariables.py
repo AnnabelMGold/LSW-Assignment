@@ -26,7 +26,7 @@ class Params:
     Derived parameters:
         dx (float): the distance between gridpoints
         dt (float): the length of each time-step
-        delta (float): the ratio of dt to dx
+        delta_ratio (float): the ratio of dt to dx
         c (float): the courant number, sqrt(gH)dt/dx
         times (list of floats): the times at which u and h are evaluated, length Nt+1
         xh (list of floats): the spatial points at which h is evaluated, length Nx
@@ -77,8 +77,8 @@ class Params:
         #calculates derived variables
         self.dx = (self.xLim[1] - self.xLim[0]) / self.Nx
         self.dt = self.endTime / self.Nt
-        self.delta = self.dt / self.dx
-        self.c = sqrt(self.g * self.H) * self.delta
+        self.delta_ratio = self.dt / self.dx
+        self.c = sqrt(self.g * self.H) * self.delta_ratio
         self.times = np.linspace(0, self.endTime, self.Nt + 1)
         self.xh = np.linspace(self.xLim[0], self.xLim[1], self.Nx, endpoint = False)
 

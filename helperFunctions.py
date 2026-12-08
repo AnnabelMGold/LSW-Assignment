@@ -1,3 +1,9 @@
+'''Helper functions for the LSW code. Includes functions to:
+        calculate the l2 error norm,
+        to create initial conditions (cosine bell, alternating, zero),
+        calculate the differences between two arrays (centred, forward and backward),
+        and to increment an array by a certain value.'''
+
 import numpy as np
 
 def l2error(numerical, analytic):
@@ -46,3 +52,49 @@ def zero(x):
         np.array: An array the same length as x with all values being 0.
     '''
     return np.zeros_like(x)
+
+def update_array(original_array, delta_ratio, extra_scale_factor, increment_array):
+    '''
+    Updates an array by subtracting a scaled value.
+    Parameters:
+        original_array (np.array): The array to be updated
+        delta_ratio (float): the ratio of dt to dx
+        extra_scale_factor (float): The factor by which to scale the increment value
+        increment_array (np.array): The values by which to update the array 
+                                    (without the scale factor)
+    Returns:
+        np.array: The updated array: 
+                original_array - extra_scale_factor * delta_ratio * increment_array
+    '''
+    return original_array - extra_scale_factor * delta_ratio * increment_array
+
+def forward_difference(array):
+    '''
+    Calculates the forward difference of an array (periodic).
+    Parameters:
+        array (np.array): The array to be differenced
+    Returns:
+        np.array: The forward difference of the array:
+                forward_difference[i] = array[i+1] - array[i]
+    '''
+    return np.roll(array, -1) - array
+
+def backward_difference(array):
+    '''
+    Calculates the backward difference of an array (periodic).
+    Parameters:
+        array (np.array): The array to be differenced
+    Returns:
+        np.array: The backward difference of the array:
+                backward_difference[i] = array[i] - array[i-1]
+    '''
+    return array - np.roll(array, 1)
+
+def centred_difference(array):
+    '''Calculates the centred difference of an array (periodic).
+    Parameters:
+        array (np.array): The array to be differenced
+    Returns:
+        np.array: The centred difference of the array:
+            centred_difference[i] = array[i+1] - array[i-1]'''
+    return np.roll(array, -1) - np.roll(array, 1)
