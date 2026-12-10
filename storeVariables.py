@@ -19,8 +19,8 @@ class Params:
         xLim (tuple): the minimum (xLim[0]) and maximim (xLim[1]) x-values of the domain
         Nx (int): the number of points in space
         Nt (int): the number of time-steps
-        h_init (callable): function to set the initial condition of h
-        u_init (callable): function to set the initial condition of u
+        h_init (callable): function to set the initial condition of the height deviation, h
+        u_init (callable): function to set the initial condition of the velocities, u
         gridType (str): either 'A' or 'C' to indicate whether the grid is staggered or not
         alpha (float or None): optional off-centering paramter for semi-implicit schemes
     Derived parameters:
