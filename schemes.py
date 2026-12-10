@@ -1,6 +1,7 @@
 ''''''
 
-from helperFunctions import update_array, forward_difference, backward_difference, centred_difference
+from helperFunctions import (update_array, forward_difference, 
+                             backward_difference, centred_difference)
 
 def FBA(u_old, h_old, delta_ratio, g, H):
     '''
@@ -15,7 +16,10 @@ def FBA(u_old, h_old, delta_ratio, g, H):
         u_new (array): the vector of velocities at the next time-step 
                         with u[j] corresponding to u(x_{j+1/2})
         h_new (array): the vector of height deviations at the next time-step
-        '''
+    Equations:
+        h_new[j] = h_old[j] - (H * delta_ratio / 2) * (u_old[j+1] - u_old[j-1])
+        u_new[j] = u_old[j] - (g * delta_ratio / 2) * (h_new[j+1] - h_new[j-1])
+    '''
 
     h_new = update_array(h_old, delta_ratio, H/2, centred_difference(u_old))
     u_new = update_array(u_old, delta_ratio, g/2, centred_difference(h_new))
@@ -35,10 +39,38 @@ def FBC(u_old, h_old, delta_ratio, g, H):
             u_new (array): the vector of velocities at the next time-step 
                             with u[j] corresponding to u(x_{j+1/2})
             h_new (array): the vector of height deviations at the next time-step
-            '''
+        Equations:
+            h_new[j] = h_old[j] - (H * delta_ratio) * (u_old[j] - u_old[j-1])
+            u_new[j] = u_old[j] - (g * delta_ratio) * (h_new[j+1] - h_new[j])
+        '''
 
     h_new = update_array(h_old, delta_ratio, H, backward_difference(u_old))
     u_new = update_array(u_old, delta_ratio, g, forward_difference(h_new))
 
     return u_new, h_new
 
+def auxilliary(u_old, h_old, delta_ratio, g, H, alpha):
+    '''
+    Calculates the auxiliary variables made up of values known at that time-step
+    required for the semi-implicit scheme.
+    Inputs:
+        u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
+        h_old (array): the vector of height deviations
+        delta_ratio (float): the ratio of dt to dx
+        g (float): gravitational field strength
+        H (float): mean fluid depth
+        alpha (float): off-centering paramter for the semi-implicit scheme
+    Returns:
+        u_prime (array): the auxiliary vector u_prime with u[j] corresponding to u(x_{j+1/2})
+        h_prime (array): the auxiliary vector h_prime
+    Equations:
+        u_prime[j] = u_old[j] - g * (1 - alpha) * delta_ratio * (h_old[j+1] - h_old[j])
+        h_prime[j] = h_old[j] - H * (1 - alpha) * delta_ratio * (u_old[j] - u_old[j-1]) 
+                        - alpha * H * delta_ratio * (u_prime[j] - u_prime[j-1])
+    '''
+    
+    u_prime = update_array(u_old, delta_ratio, g*(1-alpha), forward_difference(h_old))
+    h_temp = update_array(h_old, delta_ratio, H*(1-alpha), backward_difference(u_old))
+    h_prime = update_array(h_temp, delta_ratio, alpha*H, backward_difference(u_prime))
+
+    return u_prime, h_prime
