@@ -35,7 +35,7 @@ class Params:
         u0 (list of floats): the initial value of u at each point, length Nx
         M (array or None): the matrix used to find h for a semi-implicit method, shape Nx by Nx
     Outputs:
-        params (object): contains the inputs and derived parameters
+        params (object): contains the simulation parameters and derived parameters
     '''
 
     g: float

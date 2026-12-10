@@ -24,7 +24,7 @@ def initialiseParams():
     params_A = [None] * 6
     params_C = [None] * 6
 
-    #Richardson's experiment parameters
+    #Richardson's experiment parameters, and alpha = 1/2
     params_A[0] = Params(g = 10.0, 
                         H = 10000.0, 
                         endTime = 108000.0, 
@@ -33,7 +33,8 @@ def initialiseParams():
                         Nt = 5,
                         h_init = bell,
                         u_init = zero,
-                        gridType = "A")
+                        gridType = "A",
+                        alpha = 0.5)
     #Moderate c
     params_A[1] = replace(params_A[0], Nt = 108)
     #Small c

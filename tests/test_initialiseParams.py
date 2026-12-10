@@ -14,12 +14,12 @@ def test_initialiseParams():
         assert params_A[i].H == 10000.0
         assert params_A[i].xLim == (0.0, 8000000.0)
         assert params_A[i].gridType == "A"
-        assert params_A[i].alpha is None#
+        assert params_A[i].alpha == 0.5
         assert params_C[i].g == 10.0
         assert params_C[i].H == 10000.0
         assert params_C[i].xLim == (0.0, 8000000.0)
         assert params_C[i].gridType == "C"
-        assert params_C[i].alpha is None
+        assert params_C[i].alpha == 0.5
 
     #check spatial discretisation
     for i in range(5):
