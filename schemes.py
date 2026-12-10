@@ -3,12 +3,13 @@
     FBA scheme, FBC scheme, and the semi-implicit scheme. 
 '''
 
+import numpy as np
 from helperFunctions import (update_array, forward_difference, 
                              backward_difference, centred_difference)
 
 def FBA(u_old, h_old, params):
     '''
-    Uses the FBA forward-backward scheme to move u_old and h_old one time step forward in time
+    Uses the FBA scheme to move u_old and h_old one time step forward in time
     Inputs:
         u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
         h_old (array): the vector of height deviations
@@ -35,7 +36,7 @@ def FBA(u_old, h_old, params):
 
 def FBC(u_old, h_old, params):
     '''
-    Uses the FBC forward-backward scheme to move u_old and h_old one time step forward in time
+    Uses the FBC scheme to move u_old and h_old one time step forward in time
         Inputs:
             u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
             h_old (array): the vector of height deviations
@@ -89,3 +90,37 @@ def auxilliary(u_old, h_old, params):
     h_prime = update_array(h_temp, delta_ratio, alpha*H, backward_difference(u_prime))
 
     return u_prime, h_prime
+
+def semi_implicit(u_old, h_old, params):
+    '''
+    Uses the semi-implicit scheme to move u_old and h_old one time step forward in time
+    Inputs:
+        u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
+        h_old (array): the vector of height deviations
+        params (object): contains the simulation parameters and derived parameters
+    Returns:
+        u_new (array): the vector of velocities at the next time-step 
+                        with u[j] corresponding to u(x_{j+1/2})
+        h_new (array): the vector of height deviations at the next time-step
+    Equations:
+        h_new[j] - c^2 alpha^2 (h_new[j+1] - 2h_new[j] + h_new[j-1]) = h_prime[j]
+        i.e. M (h_new) = h_prime
+        u_new[j] = u_prime[j] - alpha * g * delta_ratio * (h_new[j+1] - h_new[j])
+    '''
+
+    #extract parameters
+    M = params.M
+    delta_ratio = params.delta_ratio
+    g = params.g
+    alpha = params.alpha
+
+    #calculate auxiliary parameters
+    u_prime, h_prime = auxilliary(u_old, h_old, params)
+
+    #solve matrix equation
+    h_new = np.linalg.solve(M, h_prime)
+
+    #back-substitution
+    u_new = update_array(u_prime, delta_ratio, alpha * g, forward_difference(h_new))
+
+    return u_new, h_new
