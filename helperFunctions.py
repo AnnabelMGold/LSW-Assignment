@@ -2,7 +2,8 @@
         calculate the l2 error norm,
         to create initial conditions (cosine bell, alternating, zero),
         calculate the differences between two arrays (centred, forward and backward),
-        and to increment an array by a certain value.'''
+        and to increment an array by a certain scaled value.
+    '''
 
 import numpy as np
 
