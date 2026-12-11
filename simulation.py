@@ -2,27 +2,26 @@
 
 import numpy as np
 
-### MOVE TO GENERATE FIGURES #######################################################
-from schemes import FBA, FBC, semi_implicit
-from initialiseParams import initialiseParams
-
-#generate params
-params_A, params_C = initialiseParams()
-
-#list of indices of the params_A/C to compare
-params_indices = [0,1,2]
-
-#list of schemes (callable with inputs u_old, h_old, params) to compare
-#(pair them with the right gridtype (A or C))
-schemes_with_params = {
-    FBA: params_A,
-    FBC: params_C,
-    semi_implicit: params_C
-}
-
-###################################################################################
-
-def compare_schemes_and_params(schemes_with_params, params_indices):
+def mass_max_final_vals(schemes_with_params, params_indices):
+    '''
+    Compare schemes and parameter sets by tracking the mass and maxmium h value over time.
+    Records the values of u and h at the end-time too.
+    Parameters:
+        schemes_with_params (dict) :
+            Dictionary pairing each numerical scheme (callable) with its corresponding list 
+            of parameter sets (either params_A or params_C generated from initialiseParams).
+            Each scheme should take (u_old, h_old, params) as inputs and return (u_new, h_new).
+        params_indices (list) : 
+            list of indices specifying which members of the parameter set should be used.
+    Returns: 
+        results (dict) :
+            Nested dictionary of the form results[scheme][index][property] with properties 
+            'max_h' = the maximum height of fluid deviation above the mean fluid depth,
+            'mass' = an approximation of the mass of the fluid deviation = sum(h) * dx,
+            'final_u' = the value of the velocity at the end-time,
+            'final_h' = the value of the height of the fluid deviation at the end-time.
+            These arrays are length Nt + 1, from time t_0 to t_Nt
+    '''
 
     results = {}
 
@@ -53,5 +52,15 @@ def compare_schemes_and_params(schemes_with_params, params_indices):
                 #go one time-step forward
                 u, h = scheme(u, h, params)
 
+                #record maximum and mass
                 max_h[t+1] = np.max(h)
                 mass[t+1] = np.sum(h) * params.dx
+
+            # Store results
+            results[scheme][i] = {
+                'max_h': max_h,
+                'mass': mass,
+                'final_u': u,
+                'final_h': h 
+            }
+    return results

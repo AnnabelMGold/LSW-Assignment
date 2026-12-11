@@ -106,8 +106,8 @@ class Params:
             self.M = None
 
         #print some derived variables 
-        print(
-        f"dx={self.dx:.4f}, "
-        f"dt={self.dt:.4f}, "
-        f"c={self.c:.4f}"
-        )
+        # print(
+        # f"dx={self.dx:.4f}, "
+        # f"dt={self.dt:.4f}, "
+        # f"c={self.c:.4f}"
+        # )
