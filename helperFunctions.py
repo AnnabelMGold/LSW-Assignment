@@ -101,35 +101,68 @@ def centred_difference(array):
             centred_difference[i] = array[i+1] - array[i-1]'''
     return np.roll(array, -1) - np.roll(array, 1)
 
-def analytical_h(t, params):
+
+def analytical_solution(t, params):
     '''
-    Calculate the analytical height solution of the linear shallow water
-    equations at time t, given an initial velocity of zero.
+    Calculate the analytical velocity and height solutions at time t for the
+    linear shallow water equations, assuming zero initial velocity and a
+    periodic domain.
+
     Parameters:
-        t (float) : Time at which to evaluate the analytical solution.
-        params : Parameter object containing the spatial grid xh, domain length,
-            gravitational acceleration, mean fluid depth and initial height
-            function h_init.
+        t (float):
+            Time at which to evaluate the analytical solution.
+        params (object):
+            Parameter object containing the simulation parameters and derived
+            variables, including:
+                g (float): Gravitational acceleration.
+                H (float): Mean fluid depth.
+                Nx (int): Number of spatial grid points.
+                dx (float): Spatial grid spacing.
+                xh (array): Spatial locations of the height values.
+                xu (array): Spatial locations of the velocity values.
+                h_init (callable): Function defining the initial height deviation.
+                u0 (array): Initial velocity values.
+
     Returns:
-        h (array) : Analytical height deviation at time t.
+        u (array):
+            Analytical velocity evaluated at the points in xu.
+        h (array):
+            Analytical height deviation evaluated at the points in xh.
     '''
 
-    if params.u_init is not zero:
-        raise ValueError("Analytical solution requires u_init to be the zero function.")
+    # Check that the initial velocity is zero
+    if np.any(params.u0 != 0):
+        raise ValueError(
+            "Analytical solution requires zero initial velocity."
+        )
 
-    x = params.xh
+    # Calculate the domain length and wave speed
     L = params.Nx * params.dx
     wave_speed = np.sqrt(params.g * params.H)
 
-    # Positions of the two travelling waves
-    x_left = (x - wave_speed*t) % L
-    x_right = (x + wave_speed*t) % L
+    # Calculate the height solution at xh using two travelling waves
+    # travelling in opposite directions
+    xh_left = (params.xh - wave_speed*t) % L
+    xh_right = (params.xh + wave_speed*t) % L
 
-    # Evaluate initial height at shifted positions
-    h_left = params.h_init(x_left)
-    h_right = params.h_init(x_right)
+    # Evaluate the initial height function at the shifted positions
+    h_left = params.h_init(xh_left)
+    h_right = params.h_init(xh_right)
 
-    # Calculate analytical height
+    # Combine the two travelling waves to obtain the height solution
     h = 0.5 * (h_left + h_right)
 
-    return h
+    # Calculate the velocity solution at xu
+    # The velocity is proportional to the difference between the two
+    # travelling waves
+    xu_left = (params.xu - wave_speed*t) % L
+    xu_right = (params.xu + wave_speed*t) % L
+
+    # Evaluate the initial height function at the shifted velocity positions
+    u_left = params.h_init(xu_left)
+    u_right = params.h_init(xu_right)
+
+    # Calculate the velocity solution
+    u = wave_speed / (2 * params.H) * (u_left - u_right)
+
+    return u, h

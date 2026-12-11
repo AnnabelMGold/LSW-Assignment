@@ -7,8 +7,8 @@ Stores the plotting settings: colours, linestyles and
 from schemes import FBA, FBC, semi_implicit
 
 #colours and linestyles
-colours = ['tab:orange','tab:purple', 'tab:green']
-line_styles = ['-', '--', '-.']
+colours = ['tab:orange','tab:purple', 'tab:green', 'black']
+line_styles = ['-', '--', '-.', ':']
 
 # Predefined scheme and parameter combinations
 schemes_to_plot_options = {
@@ -22,33 +22,38 @@ schemes_to_plot_options = {
     'stable': {
         FBA: [1, 2],
         FBC: [2],
-        semi_implicit: [0, 1, 2]
+        semi_implicit: [0, 1, 2],
+        'Analytical': [2]
     },
 
     #all schemes
     'all': {
         FBA: [0, 1, 2],
         FBC: [0, 1, 2],
-        semi_implicit: [0, 1, 2]
+        semi_implicit: [0, 1, 2],
+        'Analytical': [2]
     },
 
     # Individual parameter sets
     'params_2': {
         FBA: [2],
         FBC: [2],
-        semi_implicit: [2]
+        semi_implicit: [2],
+        'Analytical': [2]
     },
 
     'params_1': {
         FBA: [1],
         FBC: [1],
-        semi_implicit: [1]
+        semi_implicit: [1],
+        'Analytical': [1]
     },
 
     'params_0': {
         FBA: [0],
         FBC: [0],
-        semi_implicit: [0]
+        semi_implicit: [0],
+        'Analytical': [2]
     }
 }
 

@@ -2,7 +2,7 @@
 
 from schemes import FBA, FBC, semi_implicit
 from initialiseParams import initialiseParams
-from simulation import mass_max_final_vals
+from simulation import mass_max_final_vals, add_analytical_results
 from plotDiagnostics import compare_selected
 from plotSettings import schemes_to_plot_options
 
@@ -23,6 +23,8 @@ schemes_with_params = {
 
 #get results for mass, max, final_val, and plot specified results
 results = mass_max_final_vals(schemes_with_params, params_indices)
+results = add_analytical_results(results, params_C, params_indices)
+
 #the y-lims for each of the graphs, indexed by property then param set
 ylim_list = { 
     'max_h': {
@@ -37,17 +39,17 @@ ylim_list = {
     }
 }
 
-# for prop in ['max_h','final_h']:
-#     for i in range(3):
-#         compare_selected(
-#             results,
-#             schemes_with_params,
-#             schemes_to_plot_options[f'params_{i}'],
-#             prop=prop,
-#             ylim=ylim_list[prop][i],
-#             save_name=f'{prop}_params_{i}',
-#             style_by='schemes',
-#         )
+for prop in ['max_h','final_h']:
+    for i in range(3):
+        compare_selected(
+            results,
+            schemes_with_params,
+            schemes_to_plot_options[f'params_{i}'],
+            prop=prop,
+            ylim=ylim_list[prop][i],
+            save_name=f'{prop}_params_{i}',
+            style_by='schemes',
+        )
 
 compare_selected(
             results,
@@ -57,5 +59,4 @@ compare_selected(
             ylim=[None, None],
             save_name='final_h_stable',
             style_by='schemes',
-            plot_analytic=True
         )

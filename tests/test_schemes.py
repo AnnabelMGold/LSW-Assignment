@@ -1,4 +1,5 @@
-''''''
+'''Tests the FBA, FBC, auxiliary and semi-implicit numerical schemes by
+comparing their outputs after one time-step with values calculated manually.'''
 
 import numpy as np
 from schemes import FBA, FBC, auxilliary, semi_implicit
