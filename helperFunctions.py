@@ -1,9 +1,10 @@
 '''Helper functions for the LSW code. Includes functions to:
         calculate the l2 error norm,
-        to create initial conditions (cosine bell, alternating, zero),
+        create initial conditions (cosine bell, alternating, zero),
         calculate the differences between two arrays (centred, forward and backward),
-        to increment an array by a certain scaled value,
-        and to calculate the analytical solution in the case that u_init = zero.
+        increment an array by a certain scaled value,
+        calculate the analytical solution in the case that u_init = zero
+        calculate the variation from the initial mass.
     '''
 
 import numpy as np
@@ -166,3 +167,47 @@ def analytical_solution(t, params):
     u = wave_speed / (2 * params.H) * (u_left - u_right)
 
     return u, h
+
+def mass_variation(mass):
+    '''
+    Calculate the maximum absolute deviation of mass from its initial value.
+
+    Parameters:
+        mass (array):
+            Array containing the mass at each time-step.
+
+    Returns:
+        variation (float):
+            Maximum absolute deviation of mass from its initial value.
+    '''
+
+    variation = np.max(np.abs(mass - mass[0]))
+
+    return variation
+
+def print_mass_variations(results):
+    '''
+    Calculate and print the maximum mass deviation for each numerical scheme
+    and parameter set.
+
+    Parameters:
+        results (dict):
+            Nested dictionary containing the simulation results generated
+            by mass_max_final_vals.
+
+    Returns:
+        None: Prints the mass variation for each scheme and parameter set.
+    '''
+
+    # Loop over numerical schemes
+    for scheme, params_results in results.items():
+
+        # Loop over parameter sets
+        for i, result in params_results.items():
+
+            # Calculate maximum mass deviation
+            variation = mass_variation(result['mass'])
+
+            # Print results
+            print(f'{scheme.__name__ if callable(scheme) else scheme}, '
+                  f'params {i}: {variation:.6e}')
