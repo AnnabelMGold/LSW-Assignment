@@ -1,3 +1,5 @@
+'''Contains funcitons to plot data and to compare specified schemes and parameter sets.'''
+
 
 import matplotlib.pyplot as plt
 

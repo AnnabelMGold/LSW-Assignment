@@ -1,3 +1,10 @@
+''' 
+Stores the plotting settings:
+    (xlabel, ylabel, title, x_type,and y_scale) for each property 
+    linestyle for each scheme
+    colour for each paramter index
+'''
+
 from schemes import FBA, FBC, semi_implicit
 
 # Line styles for each numerical scheme

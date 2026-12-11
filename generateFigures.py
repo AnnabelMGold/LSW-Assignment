@@ -1,4 +1,4 @@
-''''''
+'''Run this script to generate all the figures used in my report.'''
 
 from schemes import FBA, FBC, semi_implicit
 from initialiseParams import initialiseParams
