@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from plotSettings import plot_properties, colours, line_styles
 
 def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
-              styles = None, yscale='log', xscale='linear', ylim=None, 
+              styles = None, yscale='linear', xscale='linear', ylim=None, 
               xlim=None, legend_outside=True, figsize=(10, 5),
               save_name=None):
     '''

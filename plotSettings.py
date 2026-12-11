@@ -7,7 +7,7 @@ Stores the plotting settings: colours, linestyles and
 from schemes import FBA, FBC, semi_implicit
 
 #colours and linestyles
-colours = ['tab:blue', 'tab:orange', 'tab:green']
+colours = ['tab:orange','tab:purple', 'tab:green']
 line_styles = ['-', '--', '-.']
 
 # Predefined scheme and parameter combinations
@@ -25,7 +25,7 @@ schemes_to_plot_options = {
         semi_implicit: [0, 1, 2]
     },
 
-    # All schemes and parameter sets
+    #all schemes
     'all': {
         FBA: [0, 1, 2],
         FBC: [0, 1, 2],
@@ -73,7 +73,7 @@ plot_properties = {
         'ylabel': 'Height deviation',
         'title': 'Final height profiles',
         'x_type': 'xh',
-        'yscale': 'log'
+        'yscale': 'linear'
     },
     'final_u': {
         'xlabel': 'Position x',

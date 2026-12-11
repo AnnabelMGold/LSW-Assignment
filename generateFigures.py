@@ -23,12 +23,38 @@ schemes_with_params = {
 
 #get results for mass, max, final_val, and plot specified results
 results = mass_max_final_vals(schemes_with_params, params_indices)
+#the y-lims for each of the graphs, indexed by property then param set
+ylim_list = { 
+    'max_h': {
+        0: (None, 1e2),
+        1: (0.2, 2),
+        2: (0.3, 1.1)
+    },
+    'final_h': {
+        0: (-0.2, 0.75),
+        1: (-0.5, 0.75),
+        2: (None, None)
+    }
+}
+
+for prop in ['max_h','final_h']:
+    for i in range(3):
+        compare_selected(
+            results,
+            schemes_with_params,
+            schemes_to_plot_options[f'params_{i}'],
+            prop=prop,
+            ylim=ylim_list[prop][i],
+            save_name=f'{prop}_params_{i}',
+            style_by='schemes',
+        )
+
 compare_selected(
-    results,
-    schemes_with_params,
-    schemes_to_plot_options['params_2'],
-    prop='max_h',
-    ylim=[None, None],
-    save_name='max_h_params_2',
-    style_by='schemes',
-)
+            results,
+            schemes_with_params,
+            schemes_to_plot_options['stable'],
+            prop='final_h',
+            ylim=[None, None],
+            save_name='final_h_stable',
+            style_by='schemes',
+        )
