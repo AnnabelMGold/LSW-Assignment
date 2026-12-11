@@ -2,7 +2,9 @@
     and that l2 error calculation works correctly.'''
 
 import numpy as np
-from helperFunctions import *
+from helperFunctions import (cosBell, alternating, zero, l2error, update_array,
+                              forward_difference, centred_difference, backward_difference)
+#note: doesn't test analytical solution
 
 
 def test_init_and_l2_helpers():

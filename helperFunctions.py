@@ -2,7 +2,8 @@
         calculate the l2 error norm,
         to create initial conditions (cosine bell, alternating, zero),
         calculate the differences between two arrays (centred, forward and backward),
-        and to increment an array by a certain scaled value.
+        to increment an array by a certain scaled value,
+        and to calculate the analytical solution in the case that u_init = zero.
     '''
 
 import numpy as np
@@ -99,3 +100,36 @@ def centred_difference(array):
         np.array: The centred difference of the array:
             centred_difference[i] = array[i+1] - array[i-1]'''
     return np.roll(array, -1) - np.roll(array, 1)
+
+def analytical_h(t, params):
+    '''
+    Calculate the analytical height solution of the linear shallow water
+    equations at time t, given an initial velocity of zero.
+    Parameters:
+        t (float) : Time at which to evaluate the analytical solution.
+        params : Parameter object containing the spatial grid xh, domain length,
+            gravitational acceleration, mean fluid depth and initial height
+            function h_init.
+    Returns:
+        h (array) : Analytical height deviation at time t.
+    '''
+
+    if params.u_init is not zero:
+        raise ValueError("Analytical solution requires u_init to be the zero function.")
+
+    x = params.xh
+    L = params.Nx * params.dx
+    wave_speed = np.sqrt(params.g * params.H)
+
+    # Positions of the two travelling waves
+    x_left = (x - wave_speed*t) % L
+    x_right = (x + wave_speed*t) % L
+
+    # Evaluate initial height at shifted positions
+    h_left = params.h_init(x_left)
+    h_right = params.h_init(x_right)
+
+    # Calculate analytical height
+    h = 0.5 * (h_left + h_right)
+
+    return h
