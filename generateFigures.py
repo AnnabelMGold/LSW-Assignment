@@ -37,17 +37,17 @@ ylim_list = {
     }
 }
 
-for prop in ['max_h','final_h']:
-    for i in range(3):
-        compare_selected(
-            results,
-            schemes_with_params,
-            schemes_to_plot_options[f'params_{i}'],
-            prop=prop,
-            ylim=ylim_list[prop][i],
-            save_name=f'{prop}_params_{i}',
-            style_by='schemes',
-        )
+# for prop in ['max_h','final_h']:
+#     for i in range(3):
+#         compare_selected(
+#             results,
+#             schemes_with_params,
+#             schemes_to_plot_options[f'params_{i}'],
+#             prop=prop,
+#             ylim=ylim_list[prop][i],
+#             save_name=f'{prop}_params_{i}',
+#             style_by='schemes',
+#         )
 
 compare_selected(
             results,
@@ -57,4 +57,5 @@ compare_selected(
             ylim=[None, None],
             save_name='final_h_stable',
             style_by='schemes',
+            plot_analytic=True
         )
