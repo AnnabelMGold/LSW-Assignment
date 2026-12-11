@@ -2,10 +2,12 @@
 
 
 import matplotlib.pyplot as plt
+from plotSettings import plot_properties, scheme_styles, param_colours
 
 def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
               styles = None, yscale='log', xscale='linear', ylim=None, 
-              xlim=None, legend_outside=True, figsize=(10, 5)):
+              xlim=None, legend_outside=True, figsize=(10, 5),
+              save_name=None):
     '''
     Plot multiple datasets on the same axes with a legend.
     Parameters:
@@ -63,14 +65,22 @@ def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
             ax.legend()
 
     plt.tight_layout()
+    # Save plot if a filename is provided
+    if save_name is not None:
+        import os
+        os.makedirs('plots', exist_ok=True)
+        fig.savefig(f'plots/{save_name}.png', bbox_inches='tight', dpi=300)
+
     plt.show()
 
     return fig, ax
 
 
 def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
-                     plot_properties, scheme_styles,
-                     param_colours, ylim=None):
+                     plot_properties = plot_properties, 
+                     scheme_styles=scheme_styles,
+                     param_colours=param_colours,
+                     ylim=None, save_name=None):
     '''
     Plot a selected property for specified numerical schemes and parameter sets.
     Data with the same scheme is the same line style and data with the same param
@@ -126,7 +136,6 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                 'linestyle': scheme_styles[scheme],
                 'color': param_colours[i]
             })
-
     # Plot selected datasets
     plot_data(
         x_data=x_data,
@@ -137,5 +146,6 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
         title=settings['title'],
         styles = styles,
         yscale=settings['yscale'],
-        ylim=ylim
+        ylim=ylim,
+        save_name=None
     )

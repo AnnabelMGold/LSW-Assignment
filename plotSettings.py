@@ -7,20 +7,17 @@ Stores the plotting settings:
 
 from schemes import FBA, FBC, semi_implicit
 
-# Line styles for each numerical scheme
 scheme_styles = {
-    FBA: '-',
+    FBA: '-.',
     FBC: '--',
-    semi_implicit: '-.'
+    semi_implicit: '-'
 }
 
-# Colours for each parameter set
 param_colours = {
-    0: 'tab:blue',
-    1: 'tab:orange',
-    2: 'tab:green'
+    0: 'tab:green',
+    1: 'tab:blue',
+    2: 'tab:orange'
 }
-
 # Plot settings for each property
 plot_properties = {
     'max_h': {
