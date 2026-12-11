@@ -1,23 +1,57 @@
 ''' 
-Stores the plotting settings:
+Stores the plotting settings: colours, linestyles and 
     (xlabel, ylabel, title, x_type,and y_scale) for each property 
-    linestyle for each scheme
-    colour for each paramter index
+    and predefined scheme and parameter combinations
 '''
 
 from schemes import FBA, FBC, semi_implicit
 
-scheme_styles = {
-    FBA: '-.',
-    FBC: '--',
-    semi_implicit: '-'
+#colours and linestyles
+colours = ['tab:blue', 'tab:orange', 'tab:green']
+line_styles = ['-', '--', '-.']
+
+# Predefined scheme and parameter combinations
+schemes_to_plot_options = {
+
+    # Theoretical categories
+    'unstable': {
+        FBA: [0],
+        FBC: [0, 1]
+    },
+
+    'stable': {
+        FBA: [1, 2],
+        FBC: [2],
+        semi_implicit: [0, 1, 2]
+    },
+
+    # All schemes and parameter sets
+    'all': {
+        FBA: [0, 1, 2],
+        FBC: [0, 1, 2],
+        semi_implicit: [0, 1, 2]
+    },
+
+    # Individual parameter sets
+    'params_2': {
+        FBA: [2],
+        FBC: [2],
+        semi_implicit: [2]
+    },
+
+    'params_1': {
+        FBA: [1],
+        FBC: [1],
+        semi_implicit: [1]
+    },
+
+    'params_0': {
+        FBA: [0],
+        FBC: [0],
+        semi_implicit: [0]
+    }
 }
 
-param_colours = {
-    0: 'tab:green',
-    1: 'tab:blue',
-    2: 'tab:orange'
-}
 # Plot settings for each property
 plot_properties = {
     'max_h': {

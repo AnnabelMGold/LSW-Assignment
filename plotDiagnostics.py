@@ -2,7 +2,7 @@
 
 
 import matplotlib.pyplot as plt
-from plotSettings import plot_properties, scheme_styles, param_colours
+from plotSettings import plot_properties, colours, line_styles
 
 def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
               styles = None, yscale='log', xscale='linear', ylim=None, 
@@ -78,8 +78,8 @@ def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
 
 def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                      plot_properties = plot_properties, 
-                     scheme_styles=scheme_styles,
-                     param_colours=param_colours,
+                     colours=colours, line_styles=line_styles,
+                     style_by='params',
                      ylim=None, save_name=None):
     '''
     Plot a selected property for specified numerical schemes and parameter sets.
@@ -132,9 +132,27 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
             x_data.append(x)
             y_data.append(results[scheme][i][prop])
             labels.append(f'{scheme.__name__}, params {i}')
+
+            #sort colours and linestyles
+            # Get position of scheme in schemes_to_plot
+            scheme_index = list(schemes_to_plot).index(scheme)
+
+            # Choose which variable determines colour and line style
+            if style_by == 'params':
+                colour_index = i
+                linestyle_index = scheme_index
+
+            elif style_by == 'schemes':
+                colour_index = scheme_index
+                linestyle_index = indices.index(i)
+
+            else:
+                raise ValueError("style_by must be 'params' or 'schemes'")
+
+            # Store plotting style
             styles.append({
-                'linestyle': scheme_styles[scheme],
-                'color': param_colours[i]
+                'color': colours[colour_index],
+                'linestyle': line_styles[linestyle_index]
             })
     # Plot selected datasets
     plot_data(
@@ -147,5 +165,5 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
         styles = styles,
         yscale=settings['yscale'],
         ylim=ylim,
-        save_name=None
+        save_name=save_name
     )
