@@ -103,6 +103,9 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
             scheme. Can also include 'Analytical' as a key to plot the
             analytical solution, e.g.
             {FBA: [0, 1, 2], FBC: [2], 'Analytical': [0]}.
+            Note: The analytical solution can be included using 'Analytical' as a key.
+            Its plotting coordinates are taken from the A-grid parameters (FBA),
+            regardless of which numerical schemes are included in the comparison.
         prop (str):
             Property to plot ('max_h', 'mass', 'final_h' or 'final_u').
         plot_properties (dict):
@@ -145,6 +148,8 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
 
             # Get the appropriate parameters and label
             if scheme == 'Analytical':
+                # Use A-grid parameters for the analytical solution, regardless of
+                # which numerical schemes are being plotted.
                 params = schemes_with_params[FBA][i]
                 label = 'Analytical solution'
             else:
