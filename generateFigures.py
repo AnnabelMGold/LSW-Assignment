@@ -3,7 +3,7 @@
 import numpy as np
 from schemes import FBA, FBC, semi_implicit
 from initialiseParams import initialiseParams
-from simulation import mass_max_final_vals, add_analytical_results
+from simulation import diagnostics, add_analytical_results
 from plotDiagnostics import compare_selected
 from helperFunctions import print_mass_variations
 
@@ -23,7 +23,7 @@ schemes_with_params = {
 }
 
 #get results for mass, max, final_vals
-results = mass_max_final_vals(schemes_with_params, params_indices)
+results = diagnostics(schemes_with_params, params_indices)
 
 #mass variations
 #print_mass_variations(results)

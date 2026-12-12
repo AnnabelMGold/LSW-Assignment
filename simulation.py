@@ -1,9 +1,9 @@
 '''TODO'''
 
 import numpy as np
-from helperFunctions import analytical_solution
+from helperFunctions import analytical_solution, l2error
 
-def mass_max_final_vals(schemes_with_params, params_indices):
+def diagnostics(schemes_with_params, params_indices):
     '''
     Compare schemes and parameter sets by tracking the mass and maxmium h value over time.
     Records the values of u and h at the end-time too.
@@ -19,9 +19,12 @@ def mass_max_final_vals(schemes_with_params, params_indices):
             Nested dictionary of the form results[scheme][index][property] with properties 
             'max_h' = the maximum height of fluid deviation above the mean fluid depth,
             'mass' = an approximation of the mass of the fluid deviation = sum(h) * dx,
+            'l2_error' = the l2 error between the numerical and analytic solutions at each time,
+            (The above arrays are length Nt + 1, from time t_0 to t_Nt.)
             'final_u' = the value of the velocity at the end-time,
             'final_h' = the value of the height of the fluid deviation at the end-time.
-            These arrays are length Nt + 1, from time t_0 to t_Nt
+            (The above arrays are length Nx)
+
     '''
 
     results = {}
@@ -42,10 +45,13 @@ def mass_max_final_vals(schemes_with_params, params_indices):
             # Preallocate arrays
             max_h = np.zeros(params.Nt + 1)
             mass = np.zeros(params.Nt + 1)
+            l2_error = np.zeros(params.Nt + 1)
 
             # Record initial values
             max_h[0] = np.max(h)
             mass[0] = np.sum(h) * params.dx
+            _, h_analytic = analytical_solution(params.times[0], params)
+            l2_error[0] = l2error(h, h_analytic)
 
             #propogate through time
             for t in range(params.Nt):
@@ -57,12 +63,19 @@ def mass_max_final_vals(schemes_with_params, params_indices):
                 max_h[t+1] = np.max(h)
                 mass[t+1] = np.sum(h) * params.dx
 
+                # Calculate analytical solution at the same time
+                _, h_analytic = analytical_solution(params.times[t+1], params)
+
+                # Calculate L2 error
+                l2_error[t+1] = l2error(h, h_analytic)
+
             # Store results
             results[scheme][i] = {
                 'max_h': max_h,
                 'mass': mass,
                 'final_u': u,
-                'final_h': h 
+                'final_h': h,
+                'l2_error': l2_error,
             }
     return results
 

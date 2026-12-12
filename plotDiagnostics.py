@@ -107,7 +107,7 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
             Its plotting coordinates are taken from the A-grid parameters (FBA),
             regardless of which numerical schemes are included in the comparison.
         prop (str):
-            Property to plot ('max_h', 'mass', 'final_h' or 'final_u').
+            Property to plot ('max_h', 'mass', 'final_h', 'final_u' or 'l2_error').
         plot_properties (dict):
             Dictionary containing the plotting settings for each property,
             including axis labels, title, x-axis data type and y-axis scale.
@@ -144,6 +144,11 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
 
     # Extract the requested datasets
     for scheme, indices in schemes_to_plot.items():
+
+        # Skip analytical solution when plotting L2 error
+        if prop == 'l2_error' and scheme == 'Analytical':
+            continue
+
         for i in indices:
 
             # Get the appropriate parameters and label

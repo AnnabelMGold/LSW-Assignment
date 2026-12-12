@@ -57,11 +57,13 @@ def test_params():
     assert params_A.dx == pytest.approx(0.8)
     assert params_A.dt == pytest.approx(0.25)
     assert params_A.delta_ratio == pytest.approx(0.3125)
+    assert params_A.wave_speed == pytest.approx(np.sqrt(9.8 * 1.0))
     assert params_A.c == pytest.approx(np.sqrt(9.8 * 1.0) * 0.3125)
     
     assert params_C.dx == pytest.approx(0.8)
     assert params_C.dt == pytest.approx(0.25)
     assert params_C.delta_ratio == pytest.approx(0.3125)
+    assert params_C.wave_speed == pytest.approx(np.sqrt(9.8 * 1.0))
     assert params_C.c == pytest.approx(np.sqrt(9.8 * 1.0) * 0.3125)
 
     #check gridpoints and initial conditions

@@ -114,16 +114,7 @@ def analytical_solution(t, params):
             Time at which to evaluate the analytical solution.
         params (object):
             Parameter object containing the simulation parameters and derived
-            variables, including:
-                g (float): Gravitational acceleration.
-                H (float): Mean fluid depth.
-                Nx (int): Number of spatial grid points.
-                dx (float): Spatial grid spacing.
-                xh (array): Spatial locations of the height values.
-                xu (array): Spatial locations of the velocity values.
-                h_init (callable): Function defining the initial height deviation.
-                u0 (array): Initial velocity values.
-
+            variables.
     Returns:
         u (array):
             Analytical velocity evaluated at the points in xu.
@@ -137,18 +128,22 @@ def analytical_solution(t, params):
             "Analytical solution requires zero initial velocity."
         )
 
-    # Calculate the domain length and wave speed
-    L = params.Nx * params.dx
-    wave_speed = np.sqrt(params.g * params.H)
+    # Extract parameters
+    L = params.L
+    wave_speed = params.wave_speed
+    xh = params.xh
+    xu = params.xu
+    h_init = params.h_init
+    H = params.H
 
     # Calculate the height solution at xh using two travelling waves
     # travelling in opposite directions
-    xh_left = (params.xh - wave_speed*t) % L
-    xh_right = (params.xh + wave_speed*t) % L
+    xh_left = (xh - wave_speed*t) % L
+    xh_right = (xh + wave_speed*t) % L
 
     # Evaluate the initial height function at the shifted positions
-    h_left = params.h_init(xh_left)
-    h_right = params.h_init(xh_right)
+    h_left = h_init(xh_left)
+    h_right = h_init(xh_right)
 
     # Combine the two travelling waves to obtain the height solution
     h = 0.5 * (h_left + h_right)
@@ -156,15 +151,15 @@ def analytical_solution(t, params):
     # Calculate the velocity solution at xu
     # The velocity is proportional to the difference between the two
     # travelling waves
-    xu_left = (params.xu - wave_speed*t) % L
-    xu_right = (params.xu + wave_speed*t) % L
+    xu_left = (xu - wave_speed*t) % L
+    xu_right = (xu + wave_speed*t) % L
 
     # Evaluate the initial height function at the shifted velocity positions
-    u_left = params.h_init(xu_left)
-    u_right = params.h_init(xu_right)
+    u_left = h_init(xu_left)
+    u_right = h_init(xu_right)
 
     # Calculate the velocity solution
-    u = wave_speed / (2 * params.H) * (u_left - u_right)
+    u = wave_speed / (2 * H) * (u_left - u_right)
 
     return u, h
 

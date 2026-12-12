@@ -86,5 +86,12 @@ plot_properties = {
         'title': 'Final velocity profiles',
         'x_type': 'xu',
         'yscale': 'linear'
-    }
+    },
+    'l2_error': {
+        'xlabel': 'Time',
+        'ylabel': r'Relative $\ell_2$ error',
+        'title': r'Relative $\ell_2$ error against time',
+        'x_type': 'time',
+        'yscale': 'log'
+    },
 }
