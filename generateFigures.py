@@ -5,7 +5,7 @@ from schemes import FBA, FBC, semi_implicit
 from initialiseParams import initialiseParams
 from simulation import diagnostics, add_analytical_results
 from plotDiagnostics import compare_selected
-from helperFunctions import print_mass_variations
+from plotSettings import schemes_to_plot_options
 
 
 #generate params
@@ -31,39 +31,33 @@ results = diagnostics(schemes_with_params, params_indices)
 #add analytic results
 results = add_analytical_results(results, params_C, params_indices)
 
-#the y-lims for each of the graphs, indexed by property then param set
-ylim_list = { 
+#y-lims for each of the graphs, indexed by property then param set
+ylims_list = {
+    'l2_error': {
+        'params_01': (0.05, 1e1),
+        'params_2': (1e-2, None),
+    },
     'max_h': {
-        0: (None, 1e2),
-        1: (0.2, 2),
-        2: (0.3, 1.1)
+        'params_0': (None, 1e2),
+        'params_1': (0.2, 2),
+        'params_2': (0.3, 1.1),
+        'params_01': (0.2, 1e1)
     },
     'final_h': {
-        0: (-0.2, 0.75),
-        1: (-0.5, 0.75),
-        2: (None, None)
+        'params_01': (-0.5, 0.75),
+        'params_2': (None, None),
+        'stable' : (None, None),
     }
 }
 
-# for prop in ['max_h','final_h']:
-#     for i in range(3):
-#         compare_selected(
-#             results,
-#             schemes_with_params,
-#             schemes_to_plot_options[f'params_{i}'],
-#             prop=prop,
-#             ylim=ylim_list[prop][i],
-#             save_name=f'{prop}_params_{i}',
-#             style_by='schemes',
-#         )
-
-# for prop in ['final_u, final_u']:
-#     compare_selected(
-#                 results,
-#                 schemes_with_params,
-#                 schemes_to_plot_options['stable'],
-#                 prop=prop,
-#                 ylim=[None, None],
-#                 save_name=f'{prop}_stable',
-#                 style_by='schemes',
-#             )
+for prop, details in ylims_list.items():
+    for params, ylim in details.items():
+        compare_selected(
+            results,
+            schemes_with_params,
+            schemes_to_plot_options[params],
+            prop=prop,
+            ylim=ylim,
+            save_name=f'{prop}_{params}',
+            style_by='schemes',
+        )

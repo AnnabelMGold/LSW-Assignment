@@ -142,6 +142,18 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
     labels = []
     styles = []
 
+    # Get all unique parameter indices selected for plotting
+    selected_params = sorted(set(
+        i
+        for indices in schemes_to_plot.values()
+        for i in indices
+    ))
+
+    # Map each parameter index to its line style
+    param_styles = {
+        param: j for j, param in enumerate(selected_params)
+    }
+
     # Extract the requested datasets
     for scheme, indices in schemes_to_plot.items():
 
@@ -169,9 +181,17 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
             elif settings['x_type'] == 'xu':
                 x = params.xu
 
+            # Get the y-axis data
+            y = results[scheme][i][prop]
+
+            # Exclude the initial time (t = 0) when plotting L2 error
+            if prop == 'l2_error':
+                x = x[1:]
+                y = y[1:]
+
             # Store the x and y data and corresponding label
             x_data.append(x)
-            y_data.append(results[scheme][i][prop])
+            y_data.append(y)
             labels.append(label)
 
             # Get the position of the scheme in schemes_to_plot
@@ -184,7 +204,7 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
 
             elif style_by == 'schemes':
                 colour_index = scheme_index
-                linestyle_index = indices.index(i)
+                linestyle_index = param_styles[i]
 
             else:
                 raise ValueError("style_by must be 'params' or 'schemes'")

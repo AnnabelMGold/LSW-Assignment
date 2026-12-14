@@ -129,7 +129,7 @@ def analytical_solution(t, params):
         )
 
     # Extract parameters
-    L = params.L
+    L = params.xLim[1] - params.xLim[0]
     wave_speed = params.wave_speed
     xh = params.xh
     xu = params.xu
