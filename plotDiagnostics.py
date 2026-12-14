@@ -171,7 +171,8 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                 label = 'Analytical solution'
             else:
                 params = schemes_with_params[scheme][i]
-                label = f'{scheme.__name__}, params {i}'
+                c_label = courant_labels.get(params.c, f'{params.c:.3g}')
+                label = f'{scheme.__name__}, c = {c_label}'
 
             # Select the appropriate x-axis data for the property
             if settings['x_type'] == 'time':
@@ -210,11 +211,11 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                 raise ValueError("style_by must be 'params' or 'schemes'")
 
             # Store the plotting style
-            # The analytical solution always uses a black dotted line
+            # The analytical solution always uses a black dot dash line
             if scheme == 'Analytical':
                 styles.append({
                     'color': 'black',
-                    'linestyle': ':'
+                    'linestyle': '-.'
                 })
             else:
                 styles.append({

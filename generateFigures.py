@@ -12,7 +12,7 @@ from plotSettings import schemes_to_plot_options
 params_A, params_C = initialiseParams()
 
 #list of indices of the params_A/C to compare
-params_indices = [0,1,2]
+params_indices = [0,1,2,3]
 
 #list of schemes (callable with inputs u_old, h_old, params) to compare
 #(pair them with the right gridtype (A or C))
@@ -32,32 +32,35 @@ results = diagnostics(schemes_with_params, params_indices)
 results = add_analytical_results(results, params_C, params_indices)
 
 #y-lims for each of the graphs, indexed by property then param set
-ylims_list = {
+figure_settings = {
     'l2_error': {
         'params_01': (0.05, 1e1),
-        'params_2': (1e-2, None),
+        'params_23': (1e-2, None),
     },
     'max_h': {
-        'params_0': (None, 1e2),
-        'params_1': (0.2, 2),
-        'params_2': (0.3, 1.1),
-        'params_01': (0.2, 1e1)
+        'semi_implicit': (None, None),
+        'FBA': (0.3, 1.5),
+        'FBC': (0.3, 1.5),
     },
     'final_h': {
-        'params_01': (-0.5, 0.75),
-        'params_2': (None, None),
-        'stable' : (None, None),
+        'stable': (None, None),
     }
 }
 
-for prop, details in ylims_list.items():
-    for params, ylim in details.items():
+for prop, details in figure_settings.items():
+    for figure, ylim in details.items():
+
+        if prop == 'l2_error' and figure == 'params_01':
+            style = 'schemes'
+        else:
+            style = 'params'
+
         compare_selected(
             results,
             schemes_with_params,
-            schemes_to_plot_options[params],
+            schemes_to_plot_options[figure],
             prop=prop,
             ylim=ylim,
-            save_name=f'{prop}_{params}',
-            style_by='schemes',
+            save_name=f'{prop}_{figure}',
+            style_by=style,
         )

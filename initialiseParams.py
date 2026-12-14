@@ -19,10 +19,9 @@ def initialiseParams():
     bell = cosBell(L)
 
     #create empty list to store the parameters with A-grids
-        # 0 = Large c, 1 = Moderate c, 2 = Small c, 3 = One revolution, 
-        # 4 = Grid-scale oscillations, 5  = Double resolution
-    params_A = [None] * 6
-    params_C = [None] * 6
+        # 0 = Large c, 1 = Moderate c, 2 = Small c, 3 = Smaller c
+    params_A = [None] * 4
+    params_C = [None] * 4
 
     #Richardson's experiment parameters, and alpha = 1/2
     params_A[0] = Params(g = 10.0, 
@@ -39,12 +38,8 @@ def initialiseParams():
     params_A[1] = replace(params_A[0], Nt = 108)
     #Small c
     params_A[2] = replace(params_A[0], Nt = 216)
-    #One revolution
-    params_A[3] = replace(params_A[0], Nt = 80, endTime = 8000*sqrt(10.0))
-    #Grid-scale oscillations
-    params_A[4] = replace(params_A[3], h_init = alternating)
-    #Double resolution
-    params_A[5] = replace(params_A[3], Nx = 80, Nt = 160)
+    #Smaller c
+    params_A[3] = replace(params_A[0], Nt = 512)
 
     #create the C-grid parameters
     for j, params in enumerate(params_A):

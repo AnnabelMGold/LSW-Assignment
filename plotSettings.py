@@ -7,8 +7,8 @@ Stores the plotting settings: colours, linestyles and
 from schemes import FBA, FBC, semi_implicit
 
 #colours and linestyles
-colours = ['tab:orange', 'tab:green','tab:purple', 'black']
-line_styles = ['-', '--', '-.', ':']
+colours = ['tab:orange', 'tab:green','tab:purple', 'tab:cyan', 'black']
+line_styles = ['-', '--', ':', '-.']
 
 # Predefined scheme and parameter combinations
 schemes_to_plot_options = {
@@ -20,21 +20,28 @@ schemes_to_plot_options = {
     },
 
     'stable': {
-        FBA: [1, 2],
-        FBC: [2],
-        semi_implicit: [0, 1, 2],
-        'Analytical': [2]
+        FBA: [1, 2, 3],
+        FBC: [2, 3],
+        semi_implicit: [0, 1, 2, 3],
+        'Analytical': [3]
     },
 
     #all schemes
     'all': {
-        FBA: [0, 1, 2],
-        FBC: [0, 1, 2],
-        semi_implicit: [0, 1, 2],
-        'Analytical': [2]
+        FBA: [0, 1, 2, 3],
+        FBC: [0, 1, 2, 3],
+        semi_implicit: [0, 1, 2, 3],
+        'Analytical': [3]
     },
 
     # Individual parameter sets
+    'params_3': {
+            FBA: [3],
+            FBC: [3],
+            semi_implicit: [3],
+            'Analytical': [3]
+        },
+
     'params_2': {
         FBA: [2],
         FBC: [2],
@@ -56,12 +63,42 @@ schemes_to_plot_options = {
         'Analytical': [2]
     },
 
+    #pairs of parameter sets
     'params_01': {
-            FBA: [0,1],
-            FBC: [0,1],
-            semi_implicit: [0,1],
-            'Analytical': [1]
+        FBA: [0,1],
+        FBC: [0,1],
+        semi_implicit: [0,1],
+        'Analytical': [1]
+    },
+
+    'params_23': {
+            FBA: [2,3],
+            FBC: [2,3],
+            semi_implicit: [2,3],
+            'Analytical': [3]
         },
+
+    #sets by schemes
+    'semi_implicit' : {
+        semi_implicit: [0,1,2, 3],
+        'Analytical': [3]
+    },
+
+    'stable_FBA_FBC' :{
+        FBA: [1, 2, 3],
+        FBC: [2, 3],
+        'Analytical': [3]
+    },
+
+    'FBA' :{
+        FBA: [0, 1, 2, 3],
+        'Analytical': [3]
+    },
+    
+    'FBC' :{
+        FBC: [0, 1, 2, 3],
+        'Analytical': [3]
+    },
 }
 
 # Plot settings for each property
