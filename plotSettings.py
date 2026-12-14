@@ -1,16 +1,27 @@
-''' 
-Stores the plotting settings: colours, linestyles and 
-    (xlabel, ylabel, title, x_type,and y_scale) for each property 
-    and predefined scheme and parameter combinations
+
+'''
+Stores the plotting settings used throughout the numerical experiments.
+
+Includes:
+    - Colour and line-style options for distinguishing schemes and
+      parameter sets.
+    - Predefined combinations of numerical schemes and parameter sets
+      to include in each figure.
+    - Axis labels, titles, x-axis data types and y-axis scales for
+      each diagnostic property.
 '''
 
 from schemes import FBA, FBC, semi_implicit
 
-#colours and linestyles
+
+# Available colours and line styles for distinguishing plotted datasets
 colours = ['tab:orange', 'tab:green','tab:purple', 'tab:cyan', 'black']
 line_styles = ['-', '--', ':', '-.']
 
-# Predefined scheme and parameter combinations
+
+# Predefined combinations of numerical schemes and parameter sets.
+# Each key identifies a group of experiments to be plotted.
+# The values specify which parameter indices to include for each scheme.
 schemes_to_plot_options = {
 
     # Theoretical categories
@@ -26,7 +37,7 @@ schemes_to_plot_options = {
         'Analytical': [3]
     },
 
-    #all schemes
+    # All schemes and parameter sets
     'all': {
         FBA: [0, 1, 2, 3],
         FBC: [0, 1, 2, 3],
@@ -63,7 +74,7 @@ schemes_to_plot_options = {
         'Analytical': [2]
     },
 
-    #pairs of parameter sets
+    # Pairs of parameter sets
     'params_01': {
         FBA: [0,1],
         FBC: [0,1],
@@ -78,7 +89,7 @@ schemes_to_plot_options = {
             'Analytical': [3]
         },
 
-    #sets by schemes
+    # Comparisons involving selected numerical schemes
     'semi_implicit' : {
         semi_implicit: [0,1,2, 3],
         'Analytical': [3]
@@ -101,7 +112,10 @@ schemes_to_plot_options = {
     },
 }
 
-# Plot settings for each property
+
+# Plotting settings for each diagnostic property.
+# x_type determines which spatial or temporal coordinates are used.
+# yscale determines the scale of the vertical axis.
 plot_properties = {
     'max_h': {
         'xlabel': 'Time',

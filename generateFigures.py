@@ -1,6 +1,12 @@
-'''Run this script to generate all the figures used in my report.'''
+'''
+Generate and save the figures used in the report.
 
-import numpy as np
+Initialises the parameter sets, runs the numerical schemes, calculates
+diagnostic quantities and adds the analytical solution for comparison.
+The requested figures are then generated using the plotting settings
+defined in plotSettings.py and the figure-specific settings below.
+'''
+
 from schemes import FBA, FBC, semi_implicit
 from initialiseParams import initialiseParams
 from simulation import diagnostics, add_analytical_results
@@ -8,30 +14,32 @@ from plotDiagnostics import compare_selected
 from plotSettings import schemes_to_plot_options
 
 
-#generate params
+# Initialise the A-grid and C-grid parameter sets
 params_A, params_C = initialiseParams()
 
-#list of indices of the params_A/C to compare
+# List of parameter set indices to include in the simulations
 params_indices = [0,1,2,3]
 
-#list of schemes (callable with inputs u_old, h_old, params) to compare
-#(pair them with the right gridtype (A or C))
+# Pair each numerical scheme with the corresponding parameter sets
+# FBA uses the A-grid; FBC and semi_implicit use the C-grid
 schemes_with_params = {
     FBA: params_A,
     FBC: params_C,
     semi_implicit: params_C
 }
 
-#get results for mass, max, final_vals
+# Run the numerical schemes and calculate the diagnostic quantities
+# for each selected parameter set
 results = diagnostics(schemes_with_params, params_indices)
 
-#mass variations
+# Calculate and print mass variations, if required
 #print_mass_variations(results)
 
-#add analytic results
+# Add analytical results for comparison with the numerical schemes
 results = add_analytical_results(results, params_C, params_indices)
 
-#y-lims for each of the graphs, indexed by property then param set
+# Specify the y-axis limits for each figure, indexed by property
+# and the predefined scheme/parameter combination to be plotted
 figure_settings = {
     'l2_error': {
         'params_01': (0.05, 1e1),
@@ -47,9 +55,12 @@ figure_settings = {
     }
 }
 
+# Generate each requested figure
 for prop, details in figure_settings.items():
     for figure, ylim in details.items():
 
+        # Use scheme-based styling for the L2 error comparison
+        # of parameter sets 0 and 1; use parameter-based styling otherwise
         if prop == 'l2_error' and figure == 'params_01':
             style = 'schemes'
         else:

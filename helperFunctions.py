@@ -1,34 +1,50 @@
-'''Helper functions for the LSW code. Includes functions to:
-        calculate the l2 error norm,
-        create initial conditions (cosine bell, alternating, zero),
-        calculate the differences between two arrays (centred, forward and backward),
-        increment an array by a certain scaled value,
-        calculate the analytical solution in the case that u_init = zero
-        calculate the variation from the initial mass.
-    '''
+'''
+Helper functions for the linear shallow water (LSW) code.
+
+Includes functions to:
+    - Calculate the relative L2 error between numerical and analytical solutions.
+    - Create initial conditions (cosine bell, alternating and zero).
+    - Calculate forward, backward and centred differences of arrays.
+    - Update an array by a scaled increment.
+    - Calculate the analytical solution when the initial velocity is zero.
+    - Calculate variations in mass over the course of a simulation.
+    - Print mass variations for different numerical schemes and parameter sets.
+'''
 
 import numpy as np
 
 def l2error(numerical, analytic):
     '''
-    Returns the l2 error norm of the numerical solution in comparison to the analytic solution.
+    Calculate the relative L2 error between numerical and analytical solutions.
+
     Parameters:
-        numerical (1darray): The numerical solution
-        analytic (1darray): The analytic solution
-    Returns
-        l2 (float): The l2 error norm
+        numerical (1darray):
+            Numerical solution.
+        analytic (1darray):
+            Analytical solution.
+
+    Returns:
+        l2 (float):
+            Relative L2 error, calculated as the L2 norm of the difference
+            divided by the L2 norm of the analytical solution.
     '''
     return np.sqrt(np.sum((numerical - analytic)**2)/np.sum((analytic**2)))
 
 def cosBell(L):
     '''
-    Returns a callable function that creates a cosine bell shape between
-    L/3 and 2L/3, and is zero elsewhere.
+    Create a cosine bell initial condition over the interval [L/3, 2L/3].
+
+    The function is zero outside this interval and reaches a maximum value
+    of one at its midpoint.
+
     Parameters:
-        L (float): The length of the domain
+        L (float):
+            Length of the periodic domain.
+
     Returns:
-        bell (callable): A function that takes a np.array of x values
-                         and returns the cosine bell values at those points.
+        bell (callable):
+            Function accepting an array of spatial points and returning
+            the corresponding cosine bell values.
     '''
 
     def bell(x):
@@ -38,88 +54,132 @@ def cosBell(L):
 
 def alternating(x):
     '''
-    A callable function that returns alternating values of 1 and -1 for each grid point.
+    Generate an alternating sequence of 1 and -1 over the spatial grid.
+
     Parameters:
-        x (np.array): The spatial points
+        x (1darray):
+            Spatial points at which the initial condition is evaluated.
+
     Returns:
-        np.array: An array the same length as x with alternating values of 1 and -1.
+        array (1darray):
+            Array of alternating values 1 and -1, with the same length as x.
     '''
     return (-1.0)**np.arange(len(x))
 
 def zero(x):
     '''
-    A callable function that returns zeros for each grid point.
+    Generate an initial condition of zero at every spatial grid point.
+
     Parameters:
-        x (np.array): The spatial points
+        x (1darray):
+            Spatial points at which the initial condition is evaluated.
+
     Returns:
-        np.array: An array the same length as x with all values being 0.
+        array (1darray):
+            Array of zeros with the same shape as x.
     '''
     return np.zeros_like(x)
 
 def update_array(original_array, delta_ratio, extra_scale_factor, increment_array):
     '''
-    Updates an array by subtracting a scaled value.
+    Update an array by subtracting a scaled increment.
+
     Parameters:
-        original_array (np.array): The array to be updated
-        delta_ratio (float): the ratio of dt to dx
-        extra_scale_factor (float): The factor by which to scale the increment value
-        increment_array (np.array): The values by which to update the array 
-                                    (without the scale factor)
+        original_array (1darray):
+            Array to be updated.
+        delta_ratio (float):
+            Ratio of the time-step to the spatial grid spacing, dt/dx.
+        extra_scale_factor (float):
+            Additional scaling factor applied to the increment.
+        increment_array (1darray):
+            Array containing the increments before scaling.
+
     Returns:
-        np.array: The updated array: 
-                original_array - extra_scale_factor * delta_ratio * increment_array
+        array (1darray):
+            Updated array, calculated as
+
+            original_array - extra_scale_factor * delta_ratio * increment_array.
     '''
     return original_array - extra_scale_factor * delta_ratio * increment_array
 
 def forward_difference(array):
     '''
-    Calculates the forward difference of an array (periodic).
+    Calculate the forward difference of an array using periodic boundaries.
+
     Parameters:
-        array (np.array): The array to be differenced
+        array (1darray):
+            Array to be differenced.
+
     Returns:
-        np.array: The forward difference of the array:
-                forward_difference[i] = array[i+1] - array[i]
+        difference (1darray):
+            Forward difference, where
+
+            difference[i] = array[i+1] - array[i],
+
+            with periodic wrapping at the boundary.
     '''
     return np.roll(array, -1) - array
 
 def backward_difference(array):
     '''
-    Calculates the backward difference of an array (periodic).
+    Calculate the backward difference of an array using periodic boundaries.
+
     Parameters:
-        array (np.array): The array to be differenced
+        array (1darray):
+            Array to be differenced.
+
     Returns:
-        np.array: The backward difference of the array:
-                backward_difference[i] = array[i] - array[i-1]
+        difference (1darray):
+            Backward difference, where
+
+            difference[i] = array[i] - array[i-1],
+
+            with periodic wrapping at the boundary.
     '''
     return array - np.roll(array, 1)
 
 def centred_difference(array):
-    '''Calculates the centred difference of an array (periodic).
+    '''
+    Calculate the centred difference of an array using periodic boundaries.
+
     Parameters:
-        array (np.array): The array to be differenced
+        array (1darray):
+            Array to be differenced.
+
     Returns:
-        np.array: The centred difference of the array:
-            centred_difference[i] = array[i+1] - array[i-1]'''
+        difference (1darray):
+            Centred difference, where
+
+            difference[i] = array[i+1] - array[i-1],
+
+            with periodic wrapping at the boundary.
+    '''
     return np.roll(array, -1) - np.roll(array, 1)
 
 
 def analytical_solution(t, params):
     '''
-    Calculate the analytical velocity and height solutions at time t for the
-    linear shallow water equations, assuming zero initial velocity and a
+    Calculate the analytical velocity and height solutions for the linear
+    shallow water equations, assuming zero initial velocity and a
     periodic domain.
+
+    The solution is obtained by combining two travelling waves moving
+    in opposite directions, each evaluated using the initial height
+    condition at a shifted spatial position.
 
     Parameters:
         t (float):
             Time at which to evaluate the analytical solution.
-        params (object):
-            Parameter object containing the simulation parameters and derived
-            variables.
+        params (Params):
+            Parameter object containing the simulation parameters,
+            initial conditions and derived variables.
+
     Returns:
-        u (array):
-            Analytical velocity evaluated at the points in xu.
-        h (array):
-            Analytical height deviation evaluated at the points in xh.
+        u (1darray):
+            Analytical velocity evaluated at the velocity grid points xu.
+        h (1darray):
+            Analytical height deviation evaluated at the height grid
+            points xh.
     '''
 
     # Check that the initial velocity is zero
@@ -168,12 +228,13 @@ def mass_variation(mass):
     Calculate the maximum absolute deviation of mass from its initial value.
 
     Parameters:
-        mass (array):
+        mass (1darray):
             Array containing the mass at each time-step.
 
     Returns:
         variation (float):
-            Maximum absolute deviation of mass from its initial value.
+            Maximum absolute difference between the mass at any time-step
+            and its initial value.
     '''
 
     variation = np.max(np.abs(mass - mass[0]))
@@ -182,16 +243,17 @@ def mass_variation(mass):
 
 def print_mass_variations(results):
     '''
-    Calculate and print the maximum mass deviation for each numerical scheme
-    and parameter set.
+    Calculate and print the maximum mass deviation for each numerical
+    scheme and parameter set.
 
     Parameters:
         results (dict):
-            Nested dictionary containing the simulation results generated
-            by mass_max_final_vals.
+            Nested dictionary containing simulation results, indexed by
+            numerical scheme and parameter set. Each entry must contain
+            a 'mass' array.
 
     Returns:
-        None: Prints the mass variation for each scheme and parameter set.
+        None.
     '''
 
     # Loop over numerical schemes

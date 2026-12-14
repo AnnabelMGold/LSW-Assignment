@@ -1,64 +1,115 @@
-'''Contains funcitons to plot data and to compare specified schemes and parameter sets.'''
+'''
+Contains functions to plot numerical data and compare selected numerical
+schemes and parameter sets.
 
+Includes functions to:
+    - Plot multiple datasets on shared axes with optional styling.
+    - Select and compare diagnostic properties for specified schemes
+      and parameter sets.
+    - Include analytical solutions in comparisons where appropriate.
+    - Save generated figures to the plots directory.
+'''
 
 import matplotlib.pyplot as plt
 from plotSettings import plot_properties, colours, line_styles
 from schemes import FBA
 
+
 def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
-              styles = None, yscale='linear', xscale='linear', ylim=None, 
+              styles = None, yscale='linear', xscale='linear', ylim=None,
               xlim=None, legend_outside=True, figsize=(10, 5),
               save_name=None):
     '''
-    Plot multiple datasets on the same axes with a legend.
+    Plots multiple datasets on the same axes, with a legend and optional
+    formatting and styling.
+
     Parameters:
-        x_data (list) : List of arrays containing the x-axis data for each dataset.
-        y_data (list) : List of arrays containing the corresponding y-axis data 
-            for each dataset.
-        labels (list) : List of strings specifying the legend label for each dataset.
-        xlabel (str) : Label for the x-axis.
-        ylabel (str) : Label for the y-axis.
-        title (str) : Title of the plot.
-        styles (list or None) : List of dictionaries specifying the plotting style 
-            for each dataset, e.g. line colour and line style. 
-            If None, default matplotlib styles are used.
-        xscale (str) : Scale of the x-axis ('linear', 'log' or 'symlog'). 
-        yscale (str) : Scale of the y-axis ('linear', 'log' or 'symlog'). 
-        xlim (tuple or None) : Optional tuple specifying the minimum and maximum x-axis limits.
-        ylim (tuple or None) : Optional tuple specifying the minimum and maximum y-axis limits.
-        legend_outside (bool) : Specifies whether the legend should be positioned outside the plot.
-        figsize (tuple) : Tuple specifying the width and height of the figure in inches.
+        x_data (list):
+            List of arrays containing the x-axis coordinates for each dataset.
+
+        y_data (list):
+            List of arrays containing the corresponding y-axis values.
+
+        labels (list):
+            List of strings specifying the legend label for each dataset.
+
+        xlabel (str):
+            Label for the x-axis.
+
+        ylabel (str):
+            Label for the y-axis.
+
+        title (str):
+            Title of the plot.
+
+        styles (list or None):
+            List of dictionaries specifying the plotting style for each
+            dataset, e.g. line colour and line style.
+            If None, Matplotlib's default plotting styles are used.
+
+        yscale (str):
+            Scale of the y-axis ('linear', 'log' or 'symlog').
+            Defaults to 'linear'.
+
+        xscale (str):
+            Scale of the x-axis ('linear', 'log' or 'symlog').
+            Defaults to 'linear'.
+
+        ylim (tuple or None):
+            Optional tuple specifying the minimum and maximum y-axis limits.
+
+        xlim (tuple or None):
+            Optional tuple specifying the minimum and maximum x-axis limits.
+
+        legend_outside (bool):
+            Specifies whether the legend should be positioned outside
+            the plot. If True, the legend is placed to the right of the axes.
+
+        figsize (tuple):
+            Tuple specifying the figure dimensions in inches.
+            Defaults to (10, 5).
+
+        save_name (str or None):
+            Optional filename for saving the figure in the plots directory.
+            If None, the figure is not saved.
+
     Returns:
-        fig : Matplotlib figure object containing the plot.
-        ax : Matplotlib axes object containing the plotted datasets.
+        fig:
+            Matplotlib figure object containing the plot.
+
+        ax:
+            Matplotlib axes object containing the plotted datasets.
     '''
 
     fig, ax = plt.subplots(figsize=figsize)
 
-    # Plot each dataset
+    # Plot each dataset using its corresponding label and optional style
     for j, (x, y, label) in enumerate(zip(x_data, y_data, labels)):
         if styles is not None:
             ax.plot(x, y, label=label, **styles[j])
         else:
             ax.plot(x, y, label=label)
 
-    # Set plot formatting
+    # Set axis labels and plot title
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(title)
 
+    # Set the axis scales
     ax.set_xscale(xscale)
     ax.set_yscale(yscale)
 
+    # Apply axis limits if specified
     if xlim is not None:
         ax.set_xlim(xlim)
 
     if ylim is not None:
         ax.set_ylim(ylim)
 
+    # Display gridlines
     ax.grid(which='both')
 
-    # Legend
+    # Add the legend, either inside or outside the plotting area
     if labels:
         if legend_outside:
             ax.legend(loc='upper left', bbox_to_anchor=(1.02, 1))
@@ -66,7 +117,8 @@ def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
             ax.legend()
 
     plt.tight_layout()
-    # Save plot if a filename is provided
+
+    # Save the figure if a filename has been provided
     if save_name is not None:
         import os
         os.makedirs('plots', exist_ok=True)
@@ -83,57 +135,75 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                      style_by='params',
                      ylim=None, save_name=None):
     '''
-    Plot a selected property for specified numerical schemes and parameter sets.
-    Optionally includes the analytical solution for comparison.
+    Plots a selected diagnostic property for specified numerical schemes
+    and parameter sets. Optionally includes the analytical solution.
 
-    Colours and line styles can be assigned according to either the numerical
-    schemes or the parameter set indices. The analytical solution is always
-    plotted as a black dotted line.
+    Data and plotting coordinates are extracted from the results dictionary
+    and the corresponding parameter sets. Colours and line styles can be
+    assigned according to either the numerical schemes or parameter sets.
+
+    For L2 error plots, the initial time (t = 0) is excluded so that zero
+    initial errors do not interfere with the logarithmic y-axis.
 
     Parameters:
         results (dict):
-            Nested dictionary containing the simulation results generated by
-            mass_max_final_vals, optionally extended with analytical results
-            using add_analytical_results.
+            Nested dictionary containing the numerical results generated
+            by diagnostics(), optionally extended with analytical results
+            using add_analytical_results().
+
         schemes_with_params (dict):
             Dictionary pairing each numerical scheme (callable) with its
             corresponding list of parameter sets.
+
         schemes_to_plot (dict):
             Dictionary specifying which parameter indices to plot for each
-            scheme. Can also include 'Analytical' as a key to plot the
-            analytical solution, e.g.
-            {FBA: [0, 1, 2], FBC: [2], 'Analytical': [0]}.
-            Note: The analytical solution can be included using 'Analytical' as a key.
-            Its plotting coordinates are taken from the A-grid parameters (FBA),
-            regardless of which numerical schemes are included in the comparison.
+            scheme. Can also include 'Analytical' as a key to include the
+            analytical solution.
+
+            For example:
+                {FBA: [0, 1, 2], FBC: [2], 'Analytical': [0]}
+
+            The analytical solution's plotting coordinates are taken from
+            the A-grid parameters (FBA), regardless of which numerical
+            schemes are included in the comparison.
+
         prop (str):
-            Property to plot ('max_h', 'mass', 'final_h', 'final_u' or 'l2_error').
+            Diagnostic property to plot. Must be one of:
+            'max_h', 'mass', 'final_h', 'final_u' or 'l2_error'.
+
         plot_properties (dict):
             Dictionary containing the plotting settings for each property,
             including axis labels, title, x-axis data type and y-axis scale.
+
         colours (list):
-            List of colours available for plotting numerical schemes.
+            List of colours available for distinguishing datasets.
+
         line_styles (list):
-            List of line styles available for plotting numerical schemes.
+            List of line styles available for distinguishing datasets.
+
         style_by (str):
             Specifies how colours and line styles are assigned.
+
             If 'params', parameter sets determine the colour and schemes
             determine the line style.
+
             If 'schemes', schemes determine the colour and parameter sets
             determine the line style.
+
         ylim (tuple or None):
             Optional tuple specifying the minimum and maximum y-axis limits.
+
         save_name (str or None):
-            Optional filename for saving the plot. If None, the plot is
-            not saved.
+            Optional filename for saving the plot. If None, the figure
+            is not saved.
 
     Returns:
         None:
-            Generates a plot of the selected property for all specified
-            scheme and parameter set combinations.
+            Generates and displays a plot of the selected property for
+            all specified scheme and parameter set combinations.
     '''
 
-    # Get plotting settings for the selected property
+    # Get the plotting settings for the selected diagnostic property
     settings = plot_properties[prop]
 
     # Initialise lists to store the data and plotting information
@@ -142,39 +212,38 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
     labels = []
     styles = []
 
-    # Get all unique parameter indices selected for plotting
+    # Identify all unique parameter indices selected for plotting
     selected_params = sorted(set(
         i
         for indices in schemes_to_plot.values()
         for i in indices
     ))
 
-    # Map each parameter index to its line style
+    # Assign a unique line-style index to each selected parameter set
     param_styles = {
         param: j for j, param in enumerate(selected_params)
     }
 
-    # Extract the requested datasets
+    # Extract the requested datasets from the results dictionary
     for scheme, indices in schemes_to_plot.items():
 
-        # Skip analytical solution when plotting L2 error
+        # Skip the analytical solution when plotting L2 error
         if prop == 'l2_error' and scheme == 'Analytical':
             continue
 
         for i in indices:
 
-            # Get the appropriate parameters and label
+            # Retrieve the appropriate parameters and construct the legend label
             if scheme == 'Analytical':
-                # Use A-grid parameters for the analytical solution, regardless of
-                # which numerical schemes are being plotted.
+                # Use A-grid parameters for the analytical solution,
+                # regardless of which numerical schemes are being plotted.
                 params = schemes_with_params[FBA][i]
                 label = 'Analytical solution'
             else:
                 params = schemes_with_params[scheme][i]
-                c_label = courant_labels.get(params.c, f'{params.c:.3g}')
-                label = f'{scheme.__name__}, c = {c_label}'
+                label = f'{scheme.__name__}, c = {params.c:.3g}'
 
-            # Select the appropriate x-axis data for the property
+            # Select the appropriate x-axis coordinates for the property
             if settings['x_type'] == 'time':
                 x = params.times
             elif settings['x_type'] == 'xh':
@@ -182,23 +251,25 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
             elif settings['x_type'] == 'xu':
                 x = params.xu
 
-            # Get the y-axis data
+            # Retrieve the corresponding y-axis data
             y = results[scheme][i][prop]
 
             # Exclude the initial time (t = 0) when plotting L2 error
+            # because the initial relative error is zero and cannot be
+            # displayed on a logarithmic y-axis.
             if prop == 'l2_error':
                 x = x[1:]
                 y = y[1:]
 
-            # Store the x and y data and corresponding label
+            # Store the extracted coordinates, values and legend label
             x_data.append(x)
             y_data.append(y)
             labels.append(label)
 
-            # Get the position of the scheme in schemes_to_plot
+            # Identify the position of the current scheme in the plotting dictionary
             scheme_index = list(schemes_to_plot).index(scheme)
 
-            # Assign colours and line styles according to the selected style_by option
+            # Assign colours and line styles according to the selected option
             if style_by == 'params':
                 colour_index = i
                 linestyle_index = scheme_index
@@ -210,8 +281,8 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
             else:
                 raise ValueError("style_by must be 'params' or 'schemes'")
 
-            # Store the plotting style
-            # The analytical solution always uses a black dot dash line
+            # Store the plotting style for the current dataset
+            # The analytical solution always uses a black dot-dash line
             if scheme == 'Analytical':
                 styles.append({
                     'color': 'black',
@@ -223,7 +294,7 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                     'linestyle': line_styles[linestyle_index]
                 })
 
-    # Plot all selected datasets
+    # Generate the plot using the extracted data and plotting settings
     plot_data(
         x_data=x_data,
         y_data=y_data,

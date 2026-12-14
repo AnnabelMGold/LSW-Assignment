@@ -1,6 +1,8 @@
 '''
-StoreVariables.py stores the variables inputted by the user and the derived variables
-in a class object. It checks that the inputs are the right data-type.
+StoreVariables.py defines the Params dataclass, which stores the input
+parameters for a numerical simulation and calculates the corresponding
+derived parameters, initial conditions and (where required) matrix M.
+Input parameters are checked for valid data types and values.
 '''
 
 from dataclasses import dataclass
@@ -10,33 +12,44 @@ import numpy as np
 @dataclass
 class Params:
     '''
-    Stores the variables inputted by the user and the derived variables
-    in a class object. It checks that the inputs are the right data-type.
-    Inputs:
-        g (float): gravitational field strength
-        H (float): mean fluid depth
-        endTime (float): the time the simulation is run up to (inclusive)
-        xLim (tuple): the minimum (xLim[0]) and maximim (xLim[1]) x-values of the domain
-        Nx (int): the number of points in space
-        Nt (int): the number of time-steps
-        h_init (callable): function to set the initial condition of the height deviation, h
-        u_init (callable): function to set the initial condition of the velocities, u
-        gridType (str): either 'A' or 'C' to indicate whether the grid is staggered or not
-        alpha (float or None): optional off-centering paramter for semi-implicit schemes
+    Stores the input parameters and derived variables for a numerical
+    simulation of the linear shallow water equations.
+
+    Input parameters:
+        g (float): gravitational acceleration.
+        H (float): mean fluid depth.
+        endTime (float): final time of the simulation.
+        xLim (tuple): minimum and maximum spatial coordinates of the domain.
+        Nx (int): number of spatial grid points.
+        Nt (int): number of time steps.
+        h_init (callable): function defining the initial height deviation, h.
+        u_init (callable): function defining the initial velocity, u.
+        gridType (str): grid arrangement, either 'A' or 'C'.
+            'A' indicates a collocated grid, while 'C' indicates a staggered grid.
+        alpha (float or None): optional off-centering parameter used by
+            the semi-implicit scheme.
+
     Derived parameters:
-        dx (float): the distance between gridpoints
-        dt (float): the length of each time-step
-        delta_ratio (float): the ratio of dt to dx
-        wave_speed (float): the wave speed, sqrt(gH)
-        c (float): the courant number, sqrt(gH)dt/dx
-        times (list of floats): the times at which u and h are evaluated, length Nt+1
-        xh (list of floats): the spatial points at which h is evaluated, length Nx
-        xu (list of floats): the spatial points at which u is evaluated, length Nx
-        h0 (list of floats): the initial value of h at each point, length Nx
-        u0 (list of floats): the initial value of u at each point, length Nx
-        M (array or None): the matrix used to find h for a semi-implicit method, shape Nx by Nx
-    Outputs:
-        params (object): contains the simulation parameters and derived parameters
+        dx (float): spatial grid spacing.
+        dt (float): time-step length.
+        delta_ratio (float): ratio of the time-step length to spatial grid spacing,
+            dt/dx.
+        wave_speed (float): gravity wave speed, sqrt(gH).
+        c (float): Courant number, sqrt(gH)dt/dx.
+        times (numpy.ndarray): times at which the solution is evaluated,
+            containing Nt + 1 values.
+        xh (numpy.ndarray): spatial coordinates at which h is evaluated,
+            containing Nx values.
+        xu (numpy.ndarray): spatial coordinates at which u is evaluated,
+            containing Nx values.
+        h0 (numpy.ndarray): initial height deviation at the points in xh.
+        u0 (numpy.ndarray): initial velocity at the points in xu.
+        M (numpy.ndarray or None): periodic matrix used by the semi-implicit
+            scheme, with dimensions Nx by Nx. None if alpha is not specified.
+
+    Returns:
+        Params: an instance containing the input parameters and all
+            calculated derived parameters.
     '''
 
     g: float
@@ -51,9 +64,9 @@ class Params:
     alpha: float | None = None
 
     def __post_init__(self):
-        '''Checks the inputs are the right data-type and derives the derived variables'''
+        '''Validate input parameters and calculate the derived variables.'''
 
-        #checks inputs are the right type
+        # Check that input parameters have the required data types and values.
         if not isinstance(self.g, float):
                     raise TypeError("g must be a float")
         if not isinstance(self.H, float):
@@ -75,7 +88,7 @@ class Params:
         if (self.alpha is not None and not isinstance(self.alpha, (int, float))):
             raise TypeError("alpha must be a float or None")
 
-        #calculates derived variables
+        # Calculate spatial and temporal grid spacing, wave speed and Courant number.
         self.dx = (self.xLim[1] - self.xLim[0]) / self.Nx
         self.dt = self.endTime / self.Nt
         self.delta_ratio = self.dt / self.dx
@@ -84,7 +97,7 @@ class Params:
         self.times = np.linspace(0, self.endTime, self.Nt + 1)
         self.xh = np.linspace(self.xLim[0], self.xLim[1], self.Nx, endpoint = False)
 
-        #if the grid is staggered, then xu is offset by dx/2
+        # On a C-grid, velocity points are offset from height points by dx/2.
         if self.gridType == 'A':
             self.xu = self.xh
         else: 
@@ -93,7 +106,7 @@ class Params:
         self.h0 = self.h_init(self.xh)
         self.u0 = self.u_init(self.xu)
 
-        #calculate matrix M if alpha is given
+        # Construct the periodic matrix M when an off-centering parameter is specified.
         if self.alpha is not None:
             main_diag = 1 + 2 * self.alpha**2 * self.c**2
             off_diag = - self.alpha**2 * self.c**2
@@ -101,7 +114,7 @@ class Params:
             np.fill_diagonal(self.M, main_diag)
             np.fill_diagonal(self.M[1:], off_diag)
             np.fill_diagonal(self.M[:, 1:], off_diag)
-            #periodic boundaries
+            # Add the corner entries required by the periodic boundary conditions.
             self.M[0,-1] = off_diag
             self.M[-1,0] = off_diag
         else:

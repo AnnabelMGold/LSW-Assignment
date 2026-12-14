@@ -1,6 +1,9 @@
-'''A function that calculates the auxiliary arrays required for the semi-implicit scheme 
-    and functions that implement one time step of the
-    FBA scheme, FBC scheme, and the semi-implicit scheme. 
+'''
+Functions implementing one time-step of the FBA, FBC and semi-implicit
+numerical schemes for the linear shallow water equations.
+
+Also includes a function for calculating the auxiliary arrays required
+by the semi-implicit scheme.
 '''
 
 import numpy as np
@@ -9,18 +12,35 @@ from helperFunctions import (update_array, forward_difference,
 
 def FBA(u_old, h_old, params):
     '''
-    Uses the FBA scheme to move u_old and h_old one time step forward in time
-    Inputs:
-        u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
-        h_old (array): the vector of height deviations
-        params (object): contains the simulation parameters and derived parameters
+    Advance the velocity and height arrays by one time-step using the
+    forward-backward A-grid (FBA) scheme.
+
+    Parameters:
+        u_old (1darray):
+            Velocity at the current time-step, evaluated at the velocity
+            grid points xu.
+        h_old (1darray):
+            Height deviation at the current time-step, evaluated at the
+            height grid points xh.
+        params (Params):
+            Parameter object containing the physical parameters and
+            derived discretisation variables.
+
     Returns:
-        u_new (array): the vector of velocities at the next time-step 
-                        with u[j] corresponding to u(x_{j+1/2})
-        h_new (array): the vector of height deviations at the next time-step
-    Equations:
-        h_new[j] = h_old[j] - (H * delta_ratio / 2) * (u_old[j+1] - u_old[j-1])
-        u_new[j] = u_old[j] - (g * delta_ratio / 2) * (h_new[j+1] - h_new[j-1])
+        u_new (1darray):
+            Velocity at the next time-step.
+        h_new (1darray):
+            Height deviation at the next time-step.
+
+    Scheme:
+        h_new[j] = h_old[j] - (H * delta_ratio / 2)
+                   * (u_old[j+1] - u_old[j-1])
+
+        u_new[j] = u_old[j] - (g * delta_ratio / 2)
+                   * (h_new[j+1] - h_new[j-1])
+
+    Periodic boundary conditions are applied through the centred
+    difference operator.
     '''
 
     #extract parameters
@@ -36,19 +56,36 @@ def FBA(u_old, h_old, params):
 
 def FBC(u_old, h_old, params):
     '''
-    Uses the FBC scheme to move u_old and h_old one time step forward in time
-        Inputs:
-            u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
-            h_old (array): the vector of height deviations
-            params (object): contains the simulation parameters and derived parameters
-        Returns:
-            u_new (array): the vector of velocities at the next time-step 
-                            with u[j] corresponding to u(x_{j+1/2})
-            h_new (array): the vector of height deviations at the next time-step
-        Equations:
-            h_new[j] = h_old[j] - (H * delta_ratio) * (u_old[j] - u_old[j-1])
-            u_new[j] = u_old[j] - (g * delta_ratio) * (h_new[j+1] - h_new[j])
-        '''
+    Advance the velocity and height arrays by one time-step using the
+    forward-backward C-grid (FBC) scheme.
+
+    Parameters:
+        u_old (1darray):
+            Velocity at the current time-step, evaluated at the staggered
+            velocity grid points xu.
+        h_old (1darray):
+            Height deviation at the current time-step, evaluated at the
+            height grid points xh.
+        params (Params):
+            Parameter object containing the physical parameters and
+            derived discretisation variables.
+
+    Returns:
+        u_new (1darray):
+            Velocity at the next time-step.
+        h_new (1darray):
+            Height deviation at the next time-step.
+
+    Scheme:
+        h_new[j] = h_old[j] - H * delta_ratio
+                   * (u_old[j] - u_old[j-1])
+
+        u_new[j] = u_old[j] - g * delta_ratio
+                   * (h_new[j+1] - h_new[j])
+
+    Periodic boundary conditions are applied through the backward
+    and forward difference operators.
+    '''
 
     #extract parameters
     delta_ratio = params.delta_ratio
@@ -61,21 +98,42 @@ def FBC(u_old, h_old, params):
 
     return u_new, h_new
 
-def auxilliary(u_old, h_old, params):
+def auxilliary(u_old, h_old, params):  
     '''
-    Calculates the auxiliary arrays made up of values known at that time-step
-    required for the semi-implicit scheme.
-    Inputs:
-        u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
-        h_old (array): the vector of height deviations
-        params (object): contains the simulation parameters and derived parameters
+    Calculate the auxiliary velocity and height arrays required by the
+    semi-implicit scheme.
+
+    These arrays contain contributions from the previous time-step
+    and are used to form the linear system for the new height values.
+
+    Parameters:
+        u_old (1darray):
+            Velocity at the current time-step.
+        h_old (1darray):
+            Height deviation at the current time-step.
+        params (Params):
+            Parameter object containing the physical parameters,
+            discretisation variables and semi-implicit off-centring
+            parameter alpha.
+
     Returns:
-        u_prime (array): the auxiliary vector u_prime with u[j] corresponding to u(x_{j+1/2})
-        h_prime (array): the auxiliary vector h_prime
-    Equations:
-        u_prime[j] = u_old[j] - g * (1 - alpha) * delta_ratio * (h_old[j+1] - h_old[j])
-        h_prime[j] = h_old[j] - H * (1 - alpha) * delta_ratio * (u_old[j] - u_old[j-1]) 
-                        - alpha * H * delta_ratio * (u_prime[j] - u_prime[j-1])
+        u_prime (1darray):
+            Auxiliary velocity array.
+        h_prime (1darray):
+            Auxiliary height array.
+
+    Auxiliary equations:
+        u_prime[j] = u_old[j] - g * (1-alpha) * delta_ratio
+                     * (h_old[j+1] - h_old[j])
+
+        h_prime[j] = h_old[j]
+                     - H * (1-alpha) * delta_ratio
+                     * (u_old[j] - u_old[j-1])
+                     - alpha * H * delta_ratio
+                     * (u_prime[j] - u_prime[j-1])
+
+    Periodic boundary conditions are applied through the difference
+    operators.
     '''
 
     #extract parameters
@@ -93,19 +151,47 @@ def auxilliary(u_old, h_old, params):
 
 def semi_implicit(u_old, h_old, params):
     '''
-    Uses the semi-implicit scheme to move u_old and h_old one time step forward in time
-    Inputs:
-        u_old (array): the vector of velocities with u[j] corresponding to u(x_{j+1/2})
-        h_old (array): the vector of height deviations
-        params (object): contains the simulation parameters and derived parameters
+    Advance the velocity and height arrays by one time-step using the
+    semi-implicit scheme.
+
+    The scheme calculates auxiliary arrays, solves a linear system
+    for the new height values, and then uses these values to calculate
+    the new velocity.
+
+    Parameters:
+        u_old (1darray):
+            Velocity at the current time-step.
+        h_old (1darray):
+            Height deviation at the current time-step.
+        params (Params):
+            Parameter object containing the physical parameters,
+            discretisation variables, off-centring parameter alpha
+            and matrix M.
+
     Returns:
-        u_new (array): the vector of velocities at the next time-step 
-                        with u[j] corresponding to u(x_{j+1/2})
-        h_new (array): the vector of height deviations at the next time-step
-    Equations:
-        h_new[j] - c^2 alpha^2 (h_new[j+1] - 2h_new[j] + h_new[j-1]) = h_prime[j]
-        i.e. M (h_new) = h_prime
-        u_new[j] = u_prime[j] - alpha * g * delta_ratio * (h_new[j+1] - h_new[j])
+        u_new (1darray):
+            Velocity at the next time-step.
+        h_new (1darray):
+            Height deviation at the next time-step.
+
+    Scheme:
+        First, calculate the auxiliary arrays u_prime and h_prime.
+
+        Then solve the linear system:
+
+        M h_new = h_prime
+
+        where M represents the periodic matrix corresponding to
+
+        h_new[j] - alpha^2 * c^2
+        * (h_new[j+1] - 2*h_new[j] + h_new[j-1]) = h_prime[j].
+
+        Finally, calculate the new velocity:
+
+        u_new[j] = u_prime[j] - alpha * g * delta_ratio
+                   * (h_new[j+1] - h_new[j]).
+
+    Periodic boundary conditions are applied throughout.
     '''
 
     #extract parameters
