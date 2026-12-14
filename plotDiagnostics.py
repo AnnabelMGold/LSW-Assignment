@@ -12,7 +12,7 @@ Includes functions to:
 
 import matplotlib.pyplot as plt
 from plotSettings import plot_properties, colours, line_styles
-from schemes import FBA
+from schemes import FBA, semi_implicit
 
 
 def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
@@ -239,6 +239,10 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                 # regardless of which numerical schemes are being plotted.
                 params = schemes_with_params[FBA][i]
                 label = 'Analytical solution'
+            elif scheme == semi_implicit and params.alpha == 0.5:
+                #labels the legend with CN for Crank-Nicolson
+                params = schemes_with_params[scheme][i]
+                label = f'CN, c = {params.c:.3g}'
             else:
                 params = schemes_with_params[scheme][i]
                 label = f'{scheme.__name__}, c = {params.c:.3g}'

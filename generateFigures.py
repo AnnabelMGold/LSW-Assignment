@@ -11,6 +11,7 @@ from schemes import FBA, FBC, semi_implicit
 from initialiseParams import initialiseParams
 from simulation import diagnostics, add_analytical_results
 from plotDiagnostics import compare_selected
+from helperFunctions import print_mass_variations
 from plotSettings import schemes_to_plot_options
 
 
@@ -33,7 +34,7 @@ schemes_with_params = {
 results = diagnostics(schemes_with_params, params_indices)
 
 # Calculate and print mass variations, if required
-#print_mass_variations(results)
+print_mass_variations(results)
 
 # Add analytical results for comparison with the numerical schemes
 results = add_analytical_results(results, params_C, params_indices)

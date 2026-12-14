@@ -47,11 +47,11 @@ schemes_to_plot_options = {
 
     # Individual parameter sets
     'params_3': {
-            FBA: [3],
-            FBC: [3],
-            semi_implicit: [3],
-            'Analytical': [3]
-        },
+        FBA: [3],
+        FBC: [3],
+        semi_implicit: [3],
+        'Analytical': [3]
+    },
 
     'params_2': {
         FBA: [2],
