@@ -14,6 +14,10 @@ from plotDiagnostics import compare_selected
 from helperFunctions import print_mass_variations
 from plotSettings import schemes_to_plot_options
 
+#run elementary tests
+import pytest
+if __name__ == "__main__":
+    pytest.main(["tests/", "-v"])
 
 # Initialise the A-grid and C-grid parameter sets
 params_A, params_C = initialiseParams()

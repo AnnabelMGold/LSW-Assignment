@@ -239,13 +239,13 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
                 # regardless of which numerical schemes are being plotted.
                 params = schemes_with_params[FBA][i]
                 label = 'Analytical solution'
-            elif scheme == semi_implicit and params.alpha == 0.5:
-                #labels the legend with CN for Crank-Nicolson
-                params = schemes_with_params[scheme][i]
-                label = f'CN, c = {params.c:.3g}'
             else:
                 params = schemes_with_params[scheme][i]
-                label = f'{scheme.__name__}, c = {params.c:.3g}'
+                if scheme == semi_implicit and params.alpha == 0.5:
+                    #labels the legend with CN for Crank-Nicolson
+                    label = f'CN, c = {params.c:.3g}'
+                else:
+                    label = f'{scheme.__name__}, c = {params.c:.3g}'
 
             # Select the appropriate x-axis coordinates for the property
             if settings['x_type'] == 'time':
