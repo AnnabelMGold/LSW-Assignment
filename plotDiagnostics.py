@@ -1,23 +1,26 @@
 '''
-Contains functions to plot numerical data and compare selected numerical
-schemes and parameter sets.
+Contains functions to plot numerical data, compare selected numerical
+schemes and parameter sets and plot dispersion relations.
 
-Includes functions to:
+Functionalities include:
     - Plot multiple datasets on shared axes with optional styling.
     - Select and compare diagnostic properties for specified schemes
       and parameter sets.
     - Include analytical solutions in comparisons where appropriate.
     - Save generated figures to the plots directory.
+    - Plot dispersion relations.
 '''
 
+import numpy as np
 import matplotlib.pyplot as plt
 from plotSettings import plot_properties, colours, line_styles
 from schemes import FBA, semi_implicit
+from helperFunctions import dispersion_FBA, dispersion_FBC, dispersion_CN
 
 
 def plot_data(x_data, y_data, labels, xlabel, ylabel, title,
               styles = None, yscale='linear', xscale='linear', ylim=None,
-              xlim=None, legend_outside=True, figsize=(10, 5),
+              xlim=None, legend_outside=True, figsize=(8, 4),
               save_name=None):
     '''
     Plots multiple datasets on the same axes, with a legend and optional
@@ -311,3 +314,67 @@ def compare_selected(results, schemes_with_params, schemes_to_plot, prop,
         ylim=ylim,
         save_name=save_name
     )
+
+def plot_dispersion(c):
+    """
+    Plot the dimensionless dispersion relations for the
+    Forward-Backward A-grid, Forward-Backward C-grid
+    and Crank-Nicolson schemes.
+
+    Parameters
+    ----------
+    c : float
+        Courant number.
+
+    Returns
+    -------
+    fig, ax : Matplotlib figure and axes.
+    """
+
+    # Dimensionless wavenumber, from zero to the grid scale
+    x = np.linspace(0, np.pi, 500)
+
+    # Calculate the dispersion relations
+    y_FBA = dispersion_FBA(x, c)
+    y_FBC = dispersion_FBC(x, c)
+    y_CN = dispersion_CN(x, c)
+
+    # Analytical dispersion relation
+    y_exact = x
+
+    # Collect the data
+    x_data = [x, x, x, x]
+    y_data = [y_FBA, y_FBC, y_CN, y_exact]
+
+    labels = [
+        "FBA",
+        "FBC",
+        "CN",
+        "Analytical"
+    ]
+
+    # Set plot styles
+    styles = [
+        {"linestyle": "-", "linewidth": 1.5},
+        {"linestyle": "-", "linewidth": 1.5},
+        {"linestyle": "-", "linewidth": 1.5},
+        {"linestyle": "--", "color": "black", "linewidth": 1.2}
+    ]
+
+    # Plot
+    fig, ax = plot_data(
+        x_data = x_data,
+        y_data = y_data,
+        labels = labels,
+        xlabel = r"$k\Delta x$",
+        ylabel = r"$\omega\Delta t/c$",
+        title = f"Numerical dispersion relations (c = {c:.3f})",
+        styles = styles,
+        xlim = (0, np.pi),
+        ylim = (0, np.pi),
+        legend_outside = False,
+        figsize = (4,4),
+        save_name = f'dispersion_{c:.3f}'
+    )
+
+    return fig, ax

@@ -4,13 +4,14 @@ Generate and save the figures used in the report.
 Initialises the parameter sets, runs the numerical schemes, calculates
 diagnostic quantities and adds the analytical solution for comparison.
 The requested figures are then generated using the plotting settings
-defined in plotSettings.py and the figure-specific settings below.
+defined in plotSettings.py and the figure-specific settings below, 
+in addition to dispersion relation plots.
 '''
 
 from schemes import FBA, FBC, semi_implicit
 from initialiseParams import initialiseParams
 from simulation import diagnostics, add_analytical_results
-from plotDiagnostics import compare_selected
+from plotDiagnostics import compare_selected, plot_dispersion
 from helperFunctions import print_mass_variations
 from plotSettings import schemes_to_plot_options
 
@@ -80,3 +81,8 @@ for prop, details in figure_settings.items():
             save_name=f'{prop}_{figure}',
             style_by=style,
         )
+
+for i in params_indices:
+    if i == 0:
+        continue
+    plot_dispersion(params_A[i].c)

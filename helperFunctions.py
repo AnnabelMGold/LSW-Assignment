@@ -9,6 +9,7 @@ Includes functions to:
     - Calculate the analytical solution when the initial velocity is zero.
     - Calculate variations in mass over the course of a simulation.
     - Print mass variations for different numerical schemes and parameter sets.
+    - Evaluate the dispersion relation equation for FBA, FBC and CN.
 '''
 
 import numpy as np
@@ -268,3 +269,65 @@ def print_mass_variations(results):
             # Print results
             print(f'{scheme.__name__ if callable(scheme) else scheme}, '
                   f'params {i}: {variation:.6e}')
+
+import numpy as np
+
+
+def dispersion_FBA(x, c):
+    """
+    Calculate the dimensionless numerical dispersion relation
+    for the Forward-Backward scheme on an A-grid.
+
+    Parameters
+    ----------
+    x : float or numpy.ndarray
+        Dimensionless wavenumber, k * dx.
+    c : float
+        Courant number, sqrt(gH) * dt / dx.
+
+    Returns
+    -------
+    float or numpy.ndarray
+        Dimensionless frequency, omega * dt / c.
+    """
+    return 2 * np.arcsin(c * np.sin(x) / 2) / c
+
+
+def dispersion_FBC(x, c):
+    """
+    Calculate the dimensionless numerical dispersion relation
+    for the Forward-Backward scheme on a C-grid.
+
+    Parameters
+    ----------
+    x : float or numpy.ndarray
+        Dimensionless wavenumber, k * dx.
+    c : float
+        Courant number, sqrt(gH) * dt / dx.
+
+    Returns
+    -------
+    float or numpy.ndarray
+        Dimensionless frequency, omega * dt / c.
+    """
+    return 2 * np.arcsin(c * np.sin(x / 2)) / c
+
+
+def dispersion_CN(x, c):
+    """
+    Calculate the dimensionless numerical dispersion relation
+    for the Crank-Nicolson scheme on a C-grid.
+
+    Parameters
+    ----------
+    x : float or numpy.ndarray
+        Dimensionless wavenumber, k * dx.
+    c : float
+        Courant number, sqrt(gH) * dt / dx.
+
+    Returns
+    -------
+    float or numpy.ndarray
+        Dimensionless frequency, omega * dt / c.
+    """
+    return 2 * np.arctan(c * np.sin(x / 2)) / c
