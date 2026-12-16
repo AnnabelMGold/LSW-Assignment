@@ -321,6 +321,9 @@ def plot_dispersion(c):
     Forward-Backward A-grid, Forward-Backward C-grid
     and Crank-Nicolson schemes.
 
+    For Courant numbers greater than 2, only the
+    Crank-Nicolson and analytical relations are plotted.
+
     Parameters
     ----------
     c : float
@@ -342,18 +345,12 @@ def plot_dispersion(c):
     # Analytical dispersion relation
     y_exact = x
 
-    # Collect the data
+    # Collect all data
     x_data = [x, x, x, x]
     y_data = [y_FBA, y_FBC, y_CN, y_exact]
 
-    labels = [
-        "FBA",
-        "FBC",
-        "CN",
-        "Analytical"
-    ]
+    labels = ["FBA", "FBC", "CN", "Analytical"]
 
-    # Set plot styles
     styles = [
         {"linestyle": "-", "linewidth": 1.5},
         {"linestyle": "-", "linewidth": 1.5},
@@ -361,20 +358,33 @@ def plot_dispersion(c):
         {"linestyle": "--", "color": "black", "linewidth": 1.2}
     ]
 
+    # Select which dispersion relations to plot
+    # For Courant numbers greater than 2, only the Crank-Nicolson and 
+    # analytical relations are plotted.
+    if c > 2:
+        indices = [2, 3]  # CN and analytical
+    else:
+        indices = [0, 1, 2, 3]  # All schemes
+
+    x_data = [x_data[i] for i in indices]
+    y_data = [y_data[i] for i in indices]
+    labels = [labels[i] for i in indices]
+    styles = [styles[i] for i in indices]
+
     # Plot
     fig, ax = plot_data(
-        x_data = x_data,
-        y_data = y_data,
-        labels = labels,
-        xlabel = r"$k\Delta x$",
-        ylabel = r"$\omega\Delta t/c$",
-        title = f"Numerical dispersion relations (c = {c:.3f})",
-        styles = styles,
-        xlim = (0, np.pi),
-        ylim = (0, np.pi),
-        legend_outside = False,
-        figsize = (4,4),
-        save_name = f'dispersion_{c:.3f}'
+        x_data=x_data,
+        y_data=y_data,
+        labels=labels,
+        xlabel=r"$k\Delta x$",
+        ylabel=r"$\omega\Delta t/c$",
+        title=f"Numerical dispersion relations (c = {c:.3g})",
+        styles=styles,
+        xlim=(0, np.pi),
+        ylim=(0, np.pi),
+        legend_outside=False,
+        figsize=(4, 4),
+        save_name=f'dispersion_{c:.3g}'
     )
 
     return fig, ax

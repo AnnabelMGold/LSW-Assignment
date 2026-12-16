@@ -83,6 +83,4 @@ for prop, details in figure_settings.items():
         )
 
 for i in params_indices:
-    if i == 0:
-        continue
     plot_dispersion(params_A[i].c)
