@@ -82,5 +82,6 @@ for prop, details in figure_settings.items():
             style_by=style,
         )
 
+#plot dispersion relations
 for i in params_indices:
     plot_dispersion(params_A[i].c)
